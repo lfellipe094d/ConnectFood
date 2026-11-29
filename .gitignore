@@ -1,0 +1,19 @@
+# dados e segredos: NUNCA enviar ao GitHub
+dados/
+central_data/
+*.db
+*.db-wal
+*.db-shm
+.env
+!.env.example
+.secret_key
+# saídas de build
+dist-servidor/
+dist-cliente/
+build/
+__pycache__/
+*.pyc
+desktop/node_modules/
+desktop/servidor-bundle/
+dist-desktop/
+dist-central/

@@ -1,0 +1,40 @@
+{
+  "appId": "com.connectfood.desktop",
+  "productName": "ConnectFood",
+  "copyright": "ConnectFood",
+  "directories": {
+    "output": "../dist-desktop"
+  },
+  "files": [
+    "main.js",
+    "preload.js",
+    "util.js",
+    "config-padrao.json",
+    "package.json",
+    "pages/**/*"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "ConnectFood"
+  },
+  "artifactName": "ConnectFood-Completo-Setup-${version}.${ext}",
+  "extraResources": [
+    {
+      "from": "servidor-bundle",
+      "to": "servidor"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>ConnectFood – Conexão</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:#f1f5f9;color:#0f172a;display:flex;min-height:100vh;align-items:center;justify-content:center}
+main{background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 2px 8px rgba(15,23,42,.08);padding:28px;width:min(36rem,94vw)}
+h1{margin:0 0 6px;font-size:1.5rem;color:#1e3a8a}p{margin:6px 0 14px;color:#334155}label{display:block;margin:10px 0 4px;font-weight:600}
+input[type=text]{width:100%;min-height:44px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+button{min-height:44px;padding:8px 18px;border:1px solid #1d4ed8;border-radius:10px;background:#2563eb;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:#fff;color:#1d4ed8}.opt{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:14px}.opt input{margin-top:5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}.ok{color:#15803d;font-weight:600}.er{color:#b91c1c;font-weight:600}.mut{color:#475569;font-size:.9rem}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}[hidden]{display:none!important}</style></head><body><main>
+<h1>ConnectFood</h1><p>Como este computador vai usar o sistema?</p>
+<form id="f">
+<label class="opt"><input type="radio" name="modo" value="remoto" checked> Conectar a um servidor (Render ou rede da empresa)</label>
+<div id="remoto"><label for="url">Endereço do servidor</label><input id="url" type="text" placeholder="https://empresa.onrender.com  ou  192.168.0.10:8000" autocomplete="off">
+<div class="row"><button type="button" class="sec" id="testar">Testar conexão</button><span id="res" role="status"></span></div></div>
+<label class="opt" id="optLocal"><input type="radio" name="modo" value="local"> Este computador é o servidor (os dados ficam aqui)</label>
+<div id="local" hidden><label class="opt" style="font-weight:400"><input type="checkbox" id="compartilhar"> Permitir que outros aparelhos da rede acessem</label>
+<p class="mut">Ao liberar a rede, o Firewall do Windows pode pedir permissão. Reserve um IP fixo para este computador.</p></div>
+<div class="row"><button id="salvar">Salvar e abrir</button></div></form></main><script>
+const $=s=>document.querySelector(s);
+const modo=()=>document.querySelector('input[name=modo]:checked').value;
+function atualizar(){const l=modo()==='local';$('#remoto').hidden=l;$('#local').hidden=!l}
+function msg(t,ok){$('#res').textContent=t;$('#res').className=ok?'ok':'er'}
+(async()=>{const c=await cg.lerConfig();$('#url').value=c.url||'';$('#compartilhar').checked=!!c.compartilhar;
+  if(!c.temLocal)$('#optLocal').hidden=true;
+  else if(c.modo==='local')document.querySelector('input[value=local]').checked=true;
+  atualizar();$('#url').focus()})();
+document.querySelectorAll('input[name=modo]').forEach(r=>r.onchange=atualizar);
+$('#testar').onclick=async()=>{msg('Testando…',true);const r=await cg.testar($('#url').value);
+  r.ok?msg('Conectado'+(r.empresa?' a '+r.empresa:'')+' (versão '+r.versao+').',true):msg('Não conectou: '+r.erro,false)};
+$('#f').onsubmit=async e=>{e.preventDefault();
+  if(modo()==='remoto'){const r=await cg.testar($('#url').value);if(!r.ok)return msg('Não conectou: '+r.erro,false)}
+  await cg.salvar({modo:modo(),url:$('#url').value,compartilhar:$('#compartilhar').checked})};</script></body></html>

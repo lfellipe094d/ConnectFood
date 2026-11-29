@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#4f46e5">
+<title>ConnectFood Central</title>
+<style>
+:root{color-scheme:light;--bg:#f3f4f8;--sf:#fff;--sf2:#f8f9fc;--ink:#0f172a;--mut:#64748b;--ln:#e4e7ef;--ac:#4f46e5;--ac2:#4338ca;--acs:#eef0ff;--ok:#0a7d3b;--oks:#e3f6ea;--er:#c0262d;--ers:#fdecec;--wa:#b45309;--was:#fff4e0;--r:14px;--sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}h1,h2,h3{margin:0}h2{font-size:1.4rem;letter-spacing:-.02em;margin-bottom:14px}h3{font-size:.95rem;color:var(--mut);margin:14px 0 8px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;font-weight:600;color:var(--mut);flex:1;min-width:9rem}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--sf);min-height:42px;padding:6px 12px;border:1px solid var(--ln);border-radius:10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(99,102,241,.18)}textarea{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;min-height:140px}
+button,.btn{font:inherit;font-weight:600;min-height:40px;padding:6px 16px;cursor:pointer;color:#fff;background:var(--ac);border:1px solid var(--ac);border-radius:10px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{background:var(--ac2)}button.sec,.btn.sec{background:var(--sf);color:var(--ac);border-color:var(--ln)}button.sec:hover,.btn.sec:hover{background:var(--acs);border-color:var(--ac)}
+button.del{background:var(--sf);color:var(--er);border-color:#f2b8b8}button.del:hover{background:var(--ers)}button.sm,.btn.sm{min-height:34px;padding:4px 12px;font-size:.88rem}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.mut{color:var(--mut)}.num{text-align:right}.mono{font-family:ui-monospace,Consolas,monospace;font-size:.84rem;word-break:break-all}
+/* login */
+.lg{min-height:100%;display:grid;place-items:center;padding:20px}.lg .card{width:100%;max-width:26rem}.lg h1{font-size:1.5rem;margin-bottom:4px}.pw{display:flex;gap:8px}.pw input{flex:1;min-width:0}.pw button{flex:0 0 auto;min-width:6.2rem}
+.erro{color:var(--er);font-weight:600;min-height:1.4em;margin:8px 0 0}
+/* shell */
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--ln)}
+.brand{font-weight:800;font-size:1.1rem;letter-spacing:-.02em}.brand small{font-weight:600;color:var(--ac);margin-left:4px}
+nav{display:flex;gap:4px;flex:1;overflow-x:auto}nav button{background:transparent;color:var(--mut);border-color:transparent}nav button:hover{background:var(--acs);color:var(--ac)}nav button[aria-current=page]{background:var(--acs);color:var(--ac)}
+.eu{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:.88rem}main{max-width:1400px;margin:0 auto;padding:22px 20px 60px}
+/* painel */
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:12px;margin-bottom:16px}.kv>div{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh);color:var(--mut);font-size:.82rem}.kv b{display:block;font-size:1.5rem;color:var(--ink)}
+.kv .on b{color:var(--ok)}.kv .off b{color:var(--er)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.tools input{max-width:18rem}.tools select{max-width:11rem}.tools .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:14px}.emp{display:flex;flex-direction:column;gap:10px;margin:0}
+.emp .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.emp b.n{font-size:1.05rem}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#94a3b8}
+.pill{display:inline-block;font-size:.76rem;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}.on .dot,.pill.on{background:var(--oks);color:var(--ok)}.pill.off{background:var(--ers);color:var(--er)}.pill.sus{background:var(--was);color:var(--wa)}.pill.aguarda{background:var(--sf2);color:var(--mut);border:1px solid var(--ln)}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st div{background:var(--sf2);border-radius:10px;padding:8px 10px;font-size:.76rem;color:var(--mut)}.st b{display:block;font-size:1.05rem;color:var(--ink)}
+.spk{height:28px;width:100%}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.acts>*{flex:1 1 auto}
+.tag{font-size:.78rem;border-radius:8px;padding:2px 8px;background:var(--sf2);color:var(--mut)}.tag.venc{background:var(--ers);color:var(--er);font-weight:700}.tag.prox{background:var(--was);color:var(--wa);font-weight:700}
+/* tabelas */
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th{text-align:left;padding:10px 12px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);background:var(--sf2);border-bottom:1px solid var(--ln)}td{padding:10px 12px;border-bottom:1px solid var(--ln)}tr:last-child td{border-bottom:0}
+/* diálogo */
+dialog{border:0;border-radius:18px;padding:0;width:min(46rem,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(15,23,42,.35);color:var(--ink);background:var(--bg)}dialog::backdrop{background:rgba(15,23,42,.5)}
+.dh{position:sticky;top:0;background:var(--sf);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--ln);z-index:2}.db{padding:16px 18px 20px}
+.cp{display:flex;gap:8px}.cp>div{flex:1;min-width:0;background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:92%;padding:11px 16px;color:#fff;border-radius:12px;z-index:50;font-weight:600;box-shadow:0 10px 30px rgba(15,23,42,.3)}
+@media(max-width:640px){main{padding:14px 12px 50px}header{padding:8px 12px}.row>label{flex:1 1 calc(50% - 8px);min-width:0}.row>label.full{flex-basis:100%}.cp{flex-direction:column}
+ .t-cards table,.t-cards tbody,.t-cards tr,.t-cards td{display:block;width:100%}.t-cards thead{display:none}.t-cards tr{border:1px solid var(--ln);border-radius:12px;margin-bottom:10px;padding:6px 12px;background:var(--sf)}.t-cards td{border:0;display:flex;justify-content:space-between;gap:12px;padding:5px 0;text-align:right}.t-cards td::before{content:attr(data-l);font-weight:600;color:var(--mut);text-align:left}}
+</style>
+</head>
+<body>
+<div class="lg" id="login"><form class="card" id="fLogin"><h1>ConnectFood Central</h1><p class="mut" style="margin:0 0 14px">Acesso do administrador</p>
+<label style="margin-bottom:10px">Usuário<input id="lu" autocomplete="username" autocapitalize="none" required></label>
+<label>Senha<span class="pw"><input id="ls" type="password" autocomplete="current-password" required><button type="button" class="sec" id="eye">Mostrar</button></span></label>
+<p class="erro" id="lerr" role="alert"></p><button style="width:100%;margin-top:6px">Entrar</button></form></div>
+<div id="app" hidden>
+<header><span class="brand">ConnectFood<small>Central</small></span>
+<nav id="nav" aria-label="Seções"><button data-t="painel">Painel</button><button data-t="empresas">Empresas</button><button data-t="alertas">Alertas</button><button data-t="admins">Administradores</button></nav>
+<span class="eu"><span id="eu"></span><button class="sec sm" id="sair">Sair</button></span></header>
+<main id="view"></main></div>
+<dialog id="dlg"></dialog><div id="toast" hidden role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let T=sessionStorage.getItem('ct'),ME=sessionStorage.getItem('cu')||'',tab='painel',P=null,filtro='todas',busca='',tm=null;
+const money=v=>'R$ '+(+v||0).toFixed(2).replace('.',','),fdt=i=>i?new Date(i).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
+function ago(i){if(!i)return'nunca';const s=Math.max(0,(Date.now()-new Date(i))/1e3);return s<90?'agora':s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' d'}
+function toast(m,ok=true){const t=$('#toast');t.textContent=m;t.style.background=ok?'var(--ok)':'var(--er)';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5000)}
+async function api(p,{method='GET',json,blob}={}){const h={};if(T)h.Authorization='Bearer '+T;if(json)h['Content-Type']='application/json';
+  const r=await fetch(p,{method,headers:h,body:json?JSON.stringify(json):undefined});
+  if(r.status===401&&T&&!p.includes('/api/login')){sair();throw new Error('Sessão expirada. Entre novamente.')}
+  if(!r.ok){let d;try{d=(await r.json()).detail}catch{}if(Array.isArray(d))d=d.map(x=>x.msg).join('; ');throw new Error(d||r.statusText)}
+  return blob?r.blob():r.json()}
+const run=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message,false)}};
+async function copiar(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Copiado.')}
+const linkAbs=p=>/^https?:/.test(p)?p:location.origin+p;
+/* ---------- sessão ---------- */
+function entrar(){$('#login').hidden=!!T;$('#app').hidden=!T;$('#eu').textContent=ME;if(T)ir(tab)}
+function sair(){T=null;ME='';sessionStorage.clear();clearInterval(tm);$('#dlg').close?.();entrar()}
+$('#fLogin').onsubmit=run(async e=>{e.preventDefault();$('#lerr').textContent='';
+  try{const r=await api('/api/login',{method:'POST',json:{usuario:$('#lu').value,senha:$('#ls').value}});T=r.token;ME=r.usuario;sessionStorage.setItem('ct',T);sessionStorage.setItem('cu',ME);$('#ls').value='';entrar()}catch(x){$('#lerr').textContent=x.message}});
+$('#eye').onclick=()=>{const i=$('#ls'),s=i.type==='password';i.type=s?'text':'password';$('#eye').textContent=s?'Ocultar':'Mostrar'};
+$('#sair').onclick=sair;
+$('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)run(ir)(b.dataset.t)};
+async function ir(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  clearInterval(tm);await VIEW[t]();if(t==='painel')tm=setInterval(()=>{if(!$('#dlg').open)run(()=>VIEW.painel(true))()},30000)}
+/* ---------- componentes ---------- */
+const est=i=>i.status==='SUSPENSA'?['sus','Suspensa']:i.estado==='ONLINE'?['on','Online']:i.estado==='OFFLINE'?['off','Offline']:['aguarda','Aguardando sinal'];
+const venc=i=>i.dias_vencimento==null?'':i.dias_vencimento<0?`<span class="tag venc">Vencida há ${-i.dias_vencimento} d</span>`:i.dias_vencimento<=7?`<span class="tag prox">Vence em ${i.dias_vencimento} d</span>`:`<span class="tag">Vence ${esc(i.vencimento)}</span>`;
+function spark(s){if(!s.length)return'<div class="mut" style="font-size:.78rem">Sem histórico ainda</div>';const mx=Math.max(50,...s.map(x=>x.ms||0));
+  return`<svg class="spk" viewBox="0 0 ${s.length*4} 28" preserveAspectRatio="none" role="img" aria-label="Histórico de ping">${s.map((x,k)=>{const h=x.ok?Math.max(3,(x.ms||0)/mx*28):28;return`<rect x="${k*4}" y="${28-h}" width="3" height="${h}" rx="1" fill="${x.ok?'var(--ac)':'var(--er)'}"/>`}).join('')}</svg>`}
+function cartao(i){const[c,l]=est(i);
+  return`<article class="card emp"><div class="top"><div><b class="n">${esc(i.nome)}</b><div class="mut" style="font-size:.84rem">${esc(i.codigo)}${i.versao?' · v'+esc(i.versao):''}</div></div><span class="pill ${c}">${l}</span></div>
+  <div class="st"><div>Ping<b>${i.ping_ms!=null?i.ping_ms+' ms':'–'}</b></div><div>Disponib. 24 h<b>${i.uptime24!=null?i.uptime24+'%':'–'}</b></div><div>Visto<b>${ago(i.visto_em)}</b></div></div>
+  ${spark(i.serie)}<div class="mut" style="font-size:.8rem">${i.ping_agente_ms!=null?`Empresa → Central: ${i.ping_agente_ms} ms · `:''}${i.estado_desde?`${l.toLowerCase()} desde ${fdt(i.estado_desde)}`:''}</div>
+  <div>${venc(i)} ${i.valor_mensal?`<span class="tag">${money(i.valor_mensal)}/mês</span>`:''}${i.acessos?` <span class="tag">${i.acessos} acessos · último há ${ago(i.ultimo_acesso)}</span>`:''}</div>
+  <div class="acts"><a class="btn sm" href="${esc(i.link)}" target="_blank" rel="noopener">Abrir sistema</a><button class="sec sm" data-a="cp" data-v="${esc(i.link)}">Copiar link</button><button class="sec sm" data-a="vf" data-v="${i.id}">Verificar</button><button class="sec sm" data-a="dt" data-v="${i.id}">Detalhes</button></div></article>`}
+/* ---------- telas ---------- */
+const VIEW={
+async painel(quieto){P=await api('/api/painel');const r=P.resumo;
+  const lista=P.empresas.filter(i=>(filtro==='todas'||(filtro==='online'&&est(i)[0]==='on')||(filtro==='offline'&&est(i)[0]==='off')||(filtro==='suspensas'&&i.status==='SUSPENSA')||(filtro==='vencidas'&&i.dias_vencimento!=null&&i.dias_vencimento<0))&&(!busca||(i.nome+' '+i.codigo).toLowerCase().includes(busca)));
+  $('#view').innerHTML=`<h2>Painel</h2><div class="kv"><div class="on">Online<b>${r.online}</b></div><div class="off">Offline<b>${r.offline}</b></div><div>Suspensas<b>${r.suspensas}</b></div><div>Vencidas<b>${r.vencidas}</b></div><div>Ping médio<b>${r.ping_medio!=null?r.ping_medio+' ms':'–'}</b></div><div>Receita mensal<b>${money(r.receita)}</b></div></div>
+  <div class="tools"><input id="q" type="search" placeholder="Buscar empresa ou código" value="${esc(busca)}" aria-label="Buscar"><select id="fl" aria-label="Filtro">${[['todas','Todas'],['online','Online'],['offline','Offline'],['suspensas','Suspensas'],['vencidas','Vencidas']].map(([k,v])=>`<option value="${k}"${k===filtro?' selected':''}>${v}</option>`).join('')}</select><span class="sp"></span><button data-a="vt">Verificar todas agora</button></div>
+  ${lista.length?`<div class="grid">${lista.map(cartao).join('')}</div>`:`<div class="card mut">${P.empresas.length?'Nenhuma empresa neste filtro.':'Nenhuma empresa cadastrada. Use a aba Empresas.'}</div>`}`;
+  const q=$('#q');q.oninput=()=>{busca=q.value.toLowerCase();const p=q.selectionStart;run(()=>VIEW.painel(true))().then(()=>{const n=$('#q');n.focus();n.setSelectionRange(p,p)})};$('#fl').onchange=e=>{filtro=e.target.value;run(()=>VIEW.painel(true))()}},
+async empresas(){P=await api('/api/painel');
+  $('#view').innerHTML=`<h2>Empresas</h2><form class="card" id="fNova"><h3 style="margin-top:0">Nova empresa</h3><div class="row"><label class="full">Nome<input name="nome" required minlength="2"></label><label>Código (identificação interna)<input name="codigo" required pattern="[a-z0-9\\-]{3,30}" placeholder="ex.: vidrosul" autocapitalize="none"></label><label class="full">Endereço do sistema (opcional)<input name="url" placeholder="https://..."></label></div>
+  <div class="row"><label>Contato<input name="contato"></label><label>Mensalidade (R$)<input name="valor_mensal" type="number" min="0" step="0.01" value="0"></label><label>Vencimento<input name="vencimento" type="date"></label><label class="full">Observação<input name="observacao"></label><button>Cadastrar</button></div></form>
+  <div class="card wrap t-cards"><table><thead><tr><th>Empresa</th><th>Código</th><th>Situação</th><th class="num">Mensalidade</th><th>Vencimento</th><th></th></tr></thead><tbody>${P.empresas.map(i=>`<tr><td data-l="Empresa">${esc(i.nome)}</td><td data-l="Código">${esc(i.codigo)}</td><td data-l="Situação"><span class="pill ${est(i)[0]}">${est(i)[1]}</span></td><td data-l="Mensalidade" class="num">${money(i.valor_mensal)}</td><td data-l="Vencimento">${esc(i.vencimento||'–')}</td><td><button class="sec sm" data-a="dt" data-v="${i.id}">Detalhes</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Nenhuma empresa.</td></tr>'}</tbody></table></div>`;
+  $('#fNova').onsubmit=run(async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.valor_mensal=+d.valor_mensal||0;for(const k of['url','contato','vencimento','observacao'])if(!d[k])d[k]=null;
+    const r=await api('/api/empresas',{method:'POST',json:d});toast('Empresa cadastrada.');await VIEW.empresas();detalhes(r.id,r.implantacao)})},
+async alertas(){const ev=await api('/api/eventos?limite=200');
+  $('#view').innerHTML=`<h2>Alertas e histórico</h2><p class="mut">Quedas, retornos, suspensões e ações administrativas. Para receber aviso no celular, defina <b>CENTRAL_ALERTA_WEBHOOK</b> no servidor do Central.</p><div class="card wrap t-cards"><table><thead><tr><th>Quando</th><th>Tipo</th><th>Empresa</th><th>Mensagem</th></tr></thead><tbody>${ev.map(x=>`<tr><td data-l="Quando">${fdt(x.quando)}</td><td data-l="Tipo"><span class="pill ${x.tipo==='ESTADO'&&/OFFLINE/.test(x.mensagem)?'off':'aguarda'}">${esc(x.tipo)}</span></td><td data-l="Empresa">${esc(x.empresa)}</td><td data-l="Mensagem">${esc(x.mensagem)}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nada registrado ainda.</td></tr>'}</tbody></table></div>`},
+async admins(){const a=await api('/api/admins');
+  $('#view').innerHTML=`<h2>Administradores</h2><div class="card wrap t-cards"><table><thead><tr><th>Usuário</th><th>Criado em</th><th></th></tr></thead><tbody>${a.map(x=>`<tr><td data-l="Usuário">${esc(x.usuario)}${x.usuario===ME?' <span class="tag">você</span>':''}</td><td data-l="Criado em">${fdt(x.criado_em)}</td><td>${x.usuario===ME?'':`<button class="del sm" data-a="ra" data-v="${x.id}">Remover</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <form class="card" id="fAd"><h3 style="margin-top:0">Novo administrador</h3><div class="row"><label>Usuário (letras minúsculas)<input name="usuario" required pattern="[a-z0-9._\\-]{3,30}" autocapitalize="none"></label><label>Senha (mínimo 8)<input name="senha" type="password" required minlength="8" autocomplete="new-password"></label><button>Criar</button></div></form>
+  <form class="card" id="fSn"><h3 style="margin-top:0">Alterar minha senha</h3><div class="row"><label>Senha atual<input name="atual" type="password" required autocomplete="current-password"></label><label>Nova senha (mínimo 8)<input name="nova" type="password" required minlength="8" autocomplete="new-password"></label><button>Salvar</button></div></form>`;
+  $('#fAd').onsubmit=run(async e=>{e.preventDefault();await api('/api/admins',{method:'POST',json:Object.fromEntries(new FormData(e.target))});toast('Administrador criado.');VIEW.admins()});
+  $('#fSn').onsubmit=run(async e=>{e.preventDefault();await api('/api/admins/senha',{method:'POST',json:Object.fromEntries(new FormData(e.target))});toast('Senha alterada.');e.target.reset()})}
+};
+/* ---------- detalhes da empresa ---------- */
+async function detalhes(id,texto){
+  const i=(P?.empresas||[]).find(x=>x.id===id)||(await api('/api/painel')).empresas.find(x=>x.id===id);const d=await api(`/api/empresas/${id}/implantacao`);const[c,l]=est(i),dlg=$('#dlg');
+  dlg.innerHTML=`<div class="dh"><div><b>${esc(i.nome)}</b> <span class="pill ${c}">${l}</span></div><button class="sec sm" data-a="fc">Fechar</button></div><div class="db">
+  <h3 style="margin-top:0">Link da empresa</h3><div class="cp"><div class="mono">${esc(linkAbs(i.link))}</div><button class="sec sm" data-a="cp" data-v="${esc(i.link)}">Copiar</button><a class="btn sec sm" href="${esc(i.link)}" target="_blank" rel="noopener">Testar</a></div><p class="mut" style="margin:6px 0 0;font-size:.84rem">Leva a ${esc(i.url||'–')}; se o endereço mudar, o link continua o mesmo. Suspensa = acesso bloqueado.${i.acessos?` Aberto ${i.acessos} vez(es), último acesso há ${ago(i.ultimo_acesso)}.`:' Ainda não foi aberto.'}</p>
+  <h3>Link privado (chave aleatória)</h3><div class="cp"><div class="mono">${esc(linkAbs(i.link_privado))}</div><button class="sec sm" data-a="cp" data-v="${esc(i.link_privado)}">Copiar</button><button class="del sm" data-a="nl" data-v="${id}">Gerar novo</button></div><p class="mut" style="margin:6px 0 0;font-size:.84rem">Mesmo destino, mas ninguém adivinha. Ao gerar outro, o anterior deixa de valer.</p>
+  <h3>Chave de acesso</h3><div class="cp"><div class="mono" id="chv">${esc(d.chave)}</div><button class="sec sm" data-a="cc">Copiar</button><button class="del sm" data-a="nk" data-v="${id}">Gerar nova</button></div><p class="mut" style="margin:6px 0 0;font-size:.84rem">A empresa usa a chave para se apresentar ao Central (status, ping e versão), inclusive em rede interna. Ao gerar outra, atualize <b>CHAVE_ACESSO</b> no servidor dela.</p>
+  <h3>Variáveis de implantação</h3><textarea id="imp" readonly>${esc(texto||d.texto)}</textarea><div class="acts" style="margin-top:8px"><button class="sec sm" data-a="ci">Copiar variáveis</button></div>
+  <h3>Dados</h3><form id="fEd"><div class="row"><label class="full">Nome<input name="nome" value="${esc(i.nome)}" required></label><label class="full">Endereço do sistema<input name="url" value="${esc(i.url||'')}"></label><label>Contato<input name="contato" value="${esc(i.contato||'')}"></label><label>Mensalidade (R$)<input name="valor_mensal" type="number" min="0" step="0.01" value="${i.valor_mensal||0}"></label><label>Vencimento<input name="vencimento" type="date" value="${esc(i.vencimento||'')}"></label><label class="full">Observação<input name="observacao" value="${esc(i.observacao||'')}"></label></div><button class="sm">Salvar dados</button></form>
+  <h3>Ações</h3><div class="acts"><button class="sec sm" data-a="vf" data-v="${id}">Verificar agora</button><button class="sec sm" data-a="rs" data-v="${id}">Ver resumo</button><button class="sec sm" data-a="bk" data-v="${id}">Backup agora</button><button class="sec sm" data-a="lb" data-v="${id}">Ver backups</button><button class="sec sm" data-a="rt" data-v="${id}">Resetar senha do admin</button><button class="${i.status==='SUSPENSA'?'sm':'del sm'}" data-a="sp" data-v="${id}" data-s="${i.status==='SUSPENSA'?0:1}">${i.status==='SUSPENSA'?'Reativar acesso':'Suspender acesso'}</button><button class="del sm" data-a="ex" data-v="${id}">Excluir do painel</button></div><div id="out" style="margin-top:12px"></div></div>`;
+  $('#fEd').onsubmit=run(async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.valor_mensal=+f.valor_mensal||0;for(const k of['url','contato','vencimento','observacao'])if(!f[k])f[k]=null;await api(`/api/empresas/${id}`,{method:'PUT',json:f});toast('Dados salvos.');await atualiza()});
+  if(!dlg.open)dlg.showModal()}
+const atualiza=async()=>{if(tab==='painel')await VIEW.painel(true);else await VIEW[tab]()};
+const out=h=>{const o=$('#out');if(o)o.innerHTML=h};
+const ACT={
+  cp:v=>copiar(linkAbs(v)),cc:()=>copiar($('#chv').textContent),ci:()=>copiar($('#imp').value),fc:()=>$('#dlg').close(),
+  dt:v=>detalhes(+v),
+  async vf(v){await api(`/api/empresas/${v}/verificar`,{method:'POST'});toast('Verificação concluída.');await atualiza()},
+  async vt(){toast('Verificando todas...');await api('/api/verificar',{method:'POST'});await atualiza()},
+  async nl(v){if(!confirm('Gerar um novo link? O anterior para de funcionar e precisa ser entregue de novo ao cliente.'))return;await api(`/api/empresas/${v}/link`,{method:'POST'});toast('Novo link gerado.');await atualiza();await detalhes(+v)},
+  async nk(v){if(!confirm('Gerar uma nova chave? A anterior deixa de valer e o servidor da empresa precisa receber a nova.'))return;const r=await api(`/api/empresas/${v}/chave`,{method:'POST'});$('#chv').textContent=r.chave;$('#imp').value=r.texto;toast('Nova chave gerada.')},
+  async rs(v){const r=await api(`/api/empresas/${v}/resumo`);out(`<pre class="mono card" style="white-space:pre-wrap">${esc(JSON.stringify(r,null,2))}</pre>`)},
+  async bk(v){const r=await api(`/api/empresas/${v}/backup`,{method:'POST'});toast('Backup salvo: '+r.arquivo)},
+  async lb(v){const l=await api(`/api/empresas/${v}/backups`);out(l.length?`<div class="card">${l.map(b=>`<div class="row" style="margin:0 0 6px;align-items:center"><span class="mono" style="flex:1">${esc(b.nome)} · ${b.mb} MB</span><button class="sec sm" data-a="dl" data-v="${v}" data-f="${esc(b.nome)}">Baixar</button></div>`).join('')}</div>`:'<p class="mut">Nenhum backup ainda.</p>')},
+  async dl(v,b){const bl=await api(`/api/empresas/${v}/backups/${b.dataset.f}`,{blob:true}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=b.dataset.f;a.click()},
+  async rt(v){if(!confirm('Gerar uma nova senha para o administrador desta empresa?'))return;const r=await api(`/api/empresas/${v}/resetar-admin`,{method:'POST',json:{}});out(`<div class="card">Usuário <b>${esc(r.usuario)}</b> · nova senha: <b class="mono">${esc(r.senha)}</b><br><span class="mut">Anote agora e entregue ao cliente.</span></div>`)},
+  async sp(v,b){const s=b.dataset.s==='1';if(!confirm(s?'Suspender o acesso desta empresa?':'Reativar o acesso desta empresa?'))return;await api(`/api/empresas/${v}/suspender`,{method:'POST',json:{suspenso:s}});toast(s?'Acesso suspenso.':'Acesso reativado.');$('#dlg').close();await atualiza()},
+  async ex(v){if(!confirm('Remover esta empresa do painel? O sistema dela e os backups continuam existindo.'))return;await api(`/api/empresas/${v}`,{method:'DELETE'});$('#dlg').close();toast('Removida do painel.');await atualiza()},
+  async ra(v){if(!confirm('Remover este administrador?'))return;await api(`/api/admins/${v}`,{method:'DELETE'});toast('Administrador removido.');VIEW.admins()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])run(ACT[b.dataset.a])(b.dataset.v,b)});
+entrar();
+</script>
+</body>
+</html>
