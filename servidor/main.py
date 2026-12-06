@@ -176,6 +176,7 @@ class UserRole(str, Enum):
     VENDEDOR = "VENDEDOR"
     ESTOQUE = "ESTOQUE"
     MOTORISTA = "MOTORISTA"
+    FINANCEIRO = "FINANCEIRO"   # caixa, contas a receber e relatórios de todas as vendas
 
 
 class OrderStatus(str, Enum):
@@ -1415,7 +1416,7 @@ def cadastrar_cliente(
 
 @app.get("/api/v1/clientes", response_model=List[ClienteOut], tags=["Clientes"])
 def listar_clientes(
-    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
     db: Session = Depends(get_db),
 ):
     return db.query(CustomerModel).order_by(CustomerModel.nome).limit(1000).all()
@@ -1510,7 +1511,7 @@ def entregar_retirada(
 
 @app.get("/api/v1/relatorios/resumo", tags=["Relatórios"])
 def resumo_do_dia(
-    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
     db: Session = Depends(get_db),
 ):
     inicio = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
@@ -1556,7 +1557,7 @@ def brl(v) -> str:
 @app.get("/api/v1/pedidos/{pedido_id}/comprovante-html", response_class=HTMLResponse, tags=["Pedidos"])
 def comprovante(
     pedido_id: int,
-    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.ESTOQUE)),
+    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.ESTOQUE, UserRole.FINANCEIRO)),
     db: Session = Depends(get_db),
 ):
     p = buscar_pedido(db, pedido_id)
@@ -1970,14 +1971,14 @@ def _a_receber(db: Session, user: UserModel) -> list:
 
 
 @app.get("/api/v1/financeiro/a-receber", tags=["Financeiro"])
-def listar_a_receber(user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+def listar_a_receber(user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
                      db: Session = Depends(get_db)):
     return _a_receber(db, user)
 
 
 @app.post("/api/v1/pedidos/{pedido_id}/receber", tags=["Financeiro"])
 def receber_pagamento(pedido_id: int, dados: ReceberRequest,
-                      user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+                      user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
                       db: Session = Depends(get_db)):
     pedido = buscar_pedido(db, pedido_id)
     if pedido.status == OrderStatus.ORCAMENTO:
@@ -2025,13 +2026,13 @@ def _resumo_caixa(db: Session, cx: CaixaModel) -> dict:
 
 
 @app.get("/api/v1/caixa/atual", tags=["Caixa"])
-def caixa_atual(user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)), db: Session = Depends(get_db)):
+def caixa_atual(user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)), db: Session = Depends(get_db)):
     cx = _caixa_aberto(db, user.id)
     return _resumo_caixa(db, cx) if cx else None
 
 
 @app.post("/api/v1/caixa/abrir", tags=["Caixa"])
-def abrir_caixa(dados: AbrirCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+def abrir_caixa(dados: AbrirCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
                 db: Session = Depends(get_db)):
     if _caixa_aberto(db, user.id):
         raise HTTPException(status_code=409, detail="Você já tem um caixa aberto.")
@@ -2043,7 +2044,7 @@ def abrir_caixa(dados: AbrirCaixaRequest, user: UserModel = Depends(exigir_perfi
 
 
 @app.post("/api/v1/caixa/movimento", tags=["Caixa"])
-def movimento_caixa(dados: MovCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+def movimento_caixa(dados: MovCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
                     db: Session = Depends(get_db)):
     cx = _caixa_aberto(db, user.id)
     if not cx:
@@ -2057,7 +2058,7 @@ def movimento_caixa(dados: MovCaixaRequest, user: UserModel = Depends(exigir_per
 
 
 @app.post("/api/v1/caixa/fechar", tags=["Caixa"])
-def fechar_caixa(dados: FecharCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+def fechar_caixa(dados: FecharCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
                  db: Session = Depends(get_db)):
     cx = _caixa_aberto(db, user.id)
     if not cx:
@@ -2095,7 +2096,7 @@ def _pedidos_periodo(db: Session, user: UserModel, ini, fim_):
 
 @app.get("/api/v1/relatorios/vendas", tags=["Relatórios"])
 def relatorio_vendas(inicio: Optional[str] = Query(None), fim: Optional[str] = Query(None),
-                     user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+                     user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
                      db: Session = Depends(get_db)):
     di, df, ini, fim_ = _periodo(inicio, fim)
     pedidos = _pedidos_periodo(db, user, ini, fim_)
@@ -2135,7 +2136,7 @@ def relatorio_vendas(inicio: Optional[str] = Query(None), fim: Optional[str] = Q
 
 @app.get("/api/v1/relatorios/vendas.csv", tags=["Relatórios"])
 def relatorio_vendas_csv(inicio: Optional[str] = Query(None), fim: Optional[str] = Query(None),
-                         user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+                         user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
                          db: Session = Depends(get_db)):
     _, _, ini, fim_ = _periodo(inicio, fim)
     nomes = {u.id: u.nome for u in db.query(UserModel).all()}

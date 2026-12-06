@@ -15,6 +15,21 @@ Produto independente da linha Connect, voltado a restaurantes, lanchonetes, caf�
 - Aplicação web responsiva e instalável (PWA), além da estrutura desktop/launcher.
 - Central e Gateway preservados para gestão de instâncias/empresas.
 
+## Versão 2 – interface moderna e novas funções (substitua `servidor/main.py`, `index.html` e `sw.js`)
+
+**Mesmo padrão do ConnectGlass 3.5, com identidade própria (laranja):**
+- Tema claro ou escuro (segue o aparelho na primeira vez), menu flutuante que se esconde (botão no topo ou Ctrl+B), busca rápida Ctrl+K, sino de avisos, cartões com marcas de canto e números em fonte técnica.
+
+**Funções novas:**
+- **Cozinha (KDS):** fila com cronômetro por pedido (verde, amarelo, vermelho), observação do cliente em destaque, botões Pronto e Comanda, coluna de prontos e atualização automática a cada 15 s.
+- **Mesas:** mapa do salão (livre, ocupada, conta), valor e tempo por mesa, atalhos para lançar pedido, dividir conta e receber. Na tela de pedido há botões Balcão e Mesa 1…N.
+- **Calculadoras:** dividir a conta com gorjeta e preço do prato pelo CMV desejado.
+- **Cardápio impresso** direto do cadastro de itens.
+- **Início:** saudação, vendas dos últimos 7 dias e bloco de notas. **Pedidos:** exportar CSV. **Avisos:** pedidos esperando há mais de 20 min, estoque baixo, contas vencidas, delivery pronto.
+- **Perfil Financeiro:** Caixa, A receber e Relatórios de todas as vendas, consulta sem alterar pedidos ou estoque.
+
+**Correção importante:** na versão 1 os pedidos de delivery chegavam a "Pronto" e ficavam parados, porque as telas de entrega estavam escondidas. Agora **Delivery**, **Zonas de entrega** e **Minhas entregas** (entregador) estão disponíveis de novo.
+
 ## Estrutura
 
 - `servidor/`: aplicação FastAPI, interface e banco de dados.
@@ -45,8 +60,8 @@ python servidor/main.py
 Esta entrega é uma **adaptação funcional inicial**, não uma suíte de restaurante finalizada. O fluxo de pedido, cadastro, estoque, caixa, financeiro e relatórios foi reaproveitado e reidentificado para alimentação.
 
 Ainda precisam ser desenvolvidos e testados como módulos próprios antes de comercializar:
-- mesas, mapa de salão, comandas e divisão de conta;
-- KDS/tela de cozinha por estação, impressão de pedidos e tempos de preparo;
+- comandas persistentes por mesa no servidor e divisão de itens entre pessoas (hoje as mesas são identificadas pelo nome "Mesa N");
+- KDS por estação (chapa, bar, sobremesas) e impressão automática;
 - integração com delivery/marketplaces e gestão de entregadores;
 - fichas técnicas, baixa automática de ingredientes por receita e CMV real;
 - adicionais, tamanhos, pontos de carne, observações e montagem de combos;
