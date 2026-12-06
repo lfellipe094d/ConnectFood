@@ -216,7 +216,7 @@ class ProductModel(Base):
     id = Column(Integer, primary_key=True, index=True)
     codigo_barras = Column(String, unique=True, index=True, nullable=False)
     nome = Column(String, nullable=False)
-    tipo = Column(String, default="PRATO")      # VIDRO, ESPELHO, PERFIL, ACESSORIO, FERRAGEM, CHAPA, SERVICO, OUTRO
+    tipo = Column(String, default="PRATO")      # PRATO, LANCHE, BEBIDA, SOBREMESA, INGREDIENTE, COMBO, SERVICO, OUTRO
     unidade = Column(String, default="UN")      # UN, M2 (corte por área), ML (metro linear), KG
     silhueta = Column(String, nullable=True)    # máscara 48x48 do perfil (576 caracteres hexadecimais)
     espessura_mm = Column(Float, nullable=True)
@@ -499,7 +499,7 @@ FormaPagamento = Literal["DINHEIRO", "PIX", "CARTAO_DEBITO", "CARTAO_CREDITO", "
 class ProductCreate(BaseModel):
     codigo_barras: str = Field(min_length=1, max_length=64)
     nome: str = Field(min_length=1, max_length=200)
-    tipo: Literal["VIDRO", "ESPELHO", "PERFIL", "ACESSORIO", "FERRAGEM", "CHAPA", "SERVICO", "OUTRO"] = "VIDRO"
+    tipo: Literal["PRATO", "LANCHE", "BEBIDA", "SOBREMESA", "INGREDIENTE", "COMBO", "SERVICO", "OUTRO"] = "PRATO"
     unidade: Literal["UN", "M2", "ML", "KG"] = "UN"
     silhueta: Optional[str] = Field(None, pattern=r"^[0-9a-f]{576}$")
     espessura_mm: Optional[float] = Field(None, gt=0)
@@ -515,7 +515,7 @@ class ProductOut(BaseModel):
     id: int
     codigo_barras: str
     nome: str
-    tipo: Optional[str] = "VIDRO"
+    tipo: Optional[str] = "PRATO"
     unidade: Optional[str] = "UN"
     espessura_mm: Optional[float] = None
     cor: Optional[str] = None
