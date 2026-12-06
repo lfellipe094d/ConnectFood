@@ -15,6 +15,16 @@ Produto independente da linha Connect, voltado a restaurantes, lanchonetes, caf�
 - Aplicação web responsiva e instalável (PWA), além da estrutura desktop/launcher.
 - Central e Gateway preservados para gestão de instâncias/empresas.
 
+## Versão 3 – garçom, caixa, itens por peso e novo Delivery (substitua `servidor/main.py`, `index.html` e `sw.js`)
+
+- **Perfil Garçom:** lança a conta da mesa e envia à cozinha (Mesas, Pedido, Cardápio, Calculadoras). Não dá desconto nem recebe pagamento.
+- **Perfil Caixa:** PDV de balcão, abertura e fechamento do caixa, contas a receber, clientes e despacho do Delivery. Não vê relatórios completos.
+- **Largura e altura removidas.** O item agora tem quantidade, **peso em gramas** (para itens vendidos a quilo, com a unidade "A quilo (pesado na balança)") e **observação do item** (sem cebola, ao ponto), que vai para a Cozinha. O estoque dos itens a quilo baixa em kg.
+- **Delivery novo:** painel único com Em preparo, Prontos para sair, Em rota e Entregues hoje; envio de vários pedidos ao entregador de uma vez; **taxa de entrega por zona** somada ao total; endereço com referência e telefone. A opção Transportadora foi retirada do pedido.
+- **Zonas de entrega** (antes "rotas") agora têm taxa.
+- **Mapa do Delivery com alfinetes e rastreamento ao vivo** dos entregadores (trilha de 1, 4, 8 ou 24 h). O entregador liga "Compartilhar minha localização" em Minhas entregas; nada é enviado antes disso e o aviso fica visível. Precisa de https (ou localhost).
+- Banco existente: as colunas novas (taxa da zona, taxa e alfinete do pedido) são criadas sozinhas na primeira execução. Itens antigos com medidas aparecem como peso em gramas.
+
 ## Versão 2 – interface moderna e novas funções (substitua `servidor/main.py`, `index.html` e `sw.js`)
 
 **Mesmo padrão do ConnectGlass 3.5, com identidade própria (laranja):**

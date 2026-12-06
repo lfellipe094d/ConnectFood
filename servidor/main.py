@@ -176,6 +176,8 @@ class UserRole(str, Enum):
     VENDEDOR = "VENDEDOR"
     ESTOQUE = "ESTOQUE"
     MOTORISTA = "MOTORISTA"
+    GARCOM = "GARCOM"           # lança pedidos de mesa e envia à cozinha; não recebe pagamento
+    CAIXA = "CAIXA"             # PDV de balcão, caixa e recebimentos
     FINANCEIRO = "FINANCEIRO"   # caixa, contas a receber e relatórios de todas as vendas
 
 
@@ -245,6 +247,7 @@ class RotaModel(Base):
     bairros = Column(String, nullable=False, default="")        # um bairro por linha
     motorista_id = Column(Integer, ForeignKey("usuarios.id"), nullable=True)
     ativa = Column(Boolean, default=True)
+    taxa = Column(Float, default=0.0)                           # taxa de entrega da zona (R$)
 
 
 class OrderModel(Base):
@@ -269,6 +272,9 @@ class OrderModel(Base):
     pago = Column(Boolean, default=False)
     observacao = Column(String, nullable=True)
     vencimento = Column(String, nullable=True)            # AAAA-MM-DD (vendas a prazo)
+    taxa_entrega = Column(Float, default=0.0)             # taxa da zona, já somada ao total
+    latitude_entrega = Column(Float, nullable=True)       # alfinete no mapa do delivery
+    longitude_entrega = Column(Float, nullable=True)
     criado_em = Column(DateTime(timezone=True), default=agora, nullable=False)
 
     itens = relationship("OrderItemModel", back_populates="pedido", cascade="all, delete-orphan")
@@ -560,6 +566,8 @@ class OrderCreate(BaseModel):
     forma_pagamento: Optional[FormaPagamento] = None
     valor_recebido: Optional[float] = Field(None, ge=0)
     observacao: Optional[str] = Field(None, max_length=300)
+    latitude_entrega: Optional[float] = Field(None, ge=-90, le=90)
+    longitude_entrega: Optional[float] = Field(None, ge=-180, le=180)
     orcamento: bool = False
     separar_agora: bool = False
     vencimento: Optional[str] = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
@@ -600,6 +608,9 @@ class OrderOut(BaseModel):
     motorista_id: Optional[int] = None
     desconto: Optional[float] = 0
     total: Optional[float] = 0
+    taxa_entrega: Optional[float] = 0
+    latitude_entrega: Optional[float] = None
+    longitude_entrega: Optional[float] = None
     forma_pagamento: Optional[str] = None
     pago: Optional[bool] = False
     valor_pago: Optional[float] = 0
@@ -617,6 +628,7 @@ class RotaIn(BaseModel):
     bairros: str = Field("", max_length=3000)        # um por linha (ou separados por vírgula)
     motorista_id: Optional[int] = None
     ativa: bool = True
+    taxa: float = Field(0, ge=0, le=1000)
 
 
 class RotaOut(BaseModel):
@@ -625,6 +637,7 @@ class RotaOut(BaseModel):
     bairros: List[str]
     motorista_id: Optional[int] = None
     ativa: bool
+    taxa: float = 0
     prontos: int = 0
 
 
@@ -859,14 +872,10 @@ def deletar_produto(
 # 3. PEDIDOS E RESERVA
 # ==========================================
 def calcular_consumo(prod: ProductModel, item: OrderItemCreate) -> float:
-    """Quanto do estoque a peça consome: m² (área x peças), metros ou unidades."""
-    if prod.unidade == "M2":
-        if not (item.largura_mm and item.altura_mm):
-            raise HTTPException(status_code=400, detail=f"Informe largura e altura (mm) para {prod.nome}.")
-        return round(item.largura_mm * item.altura_mm / 1_000_000 * item.quantidade, 4)
-    if prod.unidade == "ML":
+    """Quanto do estoque o item consome: unidades, ou quilos quando o item é vendido por peso (gramas na balança)."""
+    if prod.unidade == "ML":    # por peso / a quilo: o peso em gramas vem em largura_mm
         if not item.largura_mm:
-            raise HTTPException(status_code=400, detail=f"Informe o comprimento (mm) para {prod.nome}.")
+            raise HTTPException(status_code=400, detail=f"Informe o peso em gramas para {prod.nome}.")
         return round(item.largura_mm / 1000 * item.quantidade, 4)
     return float(item.quantidade)
 
@@ -880,7 +889,7 @@ def validar_pagamento(forma, recebido, total):
 @app.post("/api/v1/pedidos", status_code=status.HTTP_201_CREATED, tags=["Pedidos"])
 def criar_pedido(
     order: OrderCreate,
-    vendedor: UserModel = Depends(exigir_perfis(UserRole.VENDEDOR, UserRole.ADMIN)),
+    vendedor: UserModel = Depends(exigir_perfis(UserRole.VENDEDOR, UserRole.ADMIN, UserRole.GARCOM, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     rota = None
@@ -899,6 +908,13 @@ def criar_pedido(
         raise HTTPException(status_code=400, detail="Informe a transportadora.")
     if not order.orcamento and not order.forma_pagamento:
         raise HTTPException(status_code=400, detail="Informe a forma de pagamento.")
+    if vendedor.role == UserRole.GARCOM:   # garçom lança a conta da mesa; quem recebe é o caixa
+        if order.desconto > 0:
+            raise HTTPException(status_code=403, detail="Desconto só pode ser dado pelo caixa ou por um administrador.")
+        if not order.orcamento:
+            if order.forma_pagamento != "A_PRAZO":
+                raise HTTPException(status_code=403, detail="O garçom lança a conta da mesa; o pagamento é feito no caixa.")
+            order.vencimento = datetime.now().date().isoformat()
     if (not order.orcamento and order.forma_pagamento not in (None, "A_PRAZO")
             and cfg_get(db, "exigir_caixa", "0") == "1" and not _caixa_aberto(db, vendedor.id)):
         raise HTTPException(status_code=409, detail="Abra o caixa antes de registrar vendas (aba Caixa).")
@@ -931,7 +947,8 @@ def criar_pedido(
     venc = None
     if not order.orcamento and order.forma_pagamento == "A_PRAZO":
         venc = order.vencimento or (datetime.now() + timedelta(days=int(cfg_num(db, "prazo_padrao_dias", 30)))).date().isoformat()
-    total = round(subtotal - order.desconto, 2)
+    taxa = round(float(rota.taxa or 0), 2) if (rota is not None and order.tipo_entrega == "ENTREGA") else 0.0
+    total = round(subtotal - order.desconto + taxa, 2)
     troco = 0.0 if order.orcamento else validar_pagamento(order.forma_pagamento, order.valor_recebido, total)
 
     separar = order.separar_agora and not order.orcamento
@@ -957,7 +974,9 @@ def criar_pedido(
         transportadora=order.transportadora.strip() if order.tipo_entrega == "TRANSPORTADORA" else None,
         vendedor_id=vendedor.id,
         status=status_inicial,
-        desconto=order.desconto, total=total,
+        desconto=order.desconto, total=total, taxa_entrega=taxa,
+        latitude_entrega=order.latitude_entrega if order.tipo_entrega == "ENTREGA" else None,
+        longitude_entrega=order.longitude_entrega if order.tipo_entrega == "ENTREGA" else None,
         forma_pagamento=None if order.orcamento else order.forma_pagamento,
         valor_recebido=order.valor_recebido,
         pago=(not order.orcamento) and order.forma_pagamento not in (None, "A_PRAZO"),
@@ -1018,7 +1037,7 @@ def confirmar_separacao(
 def atribuir_rota(
     pedido_id: int,
     dados: AtribuirRotaRequest,
-    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN)),
+    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.ESTOQUE, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     pedido = buscar_pedido(db, pedido_id)
@@ -1062,7 +1081,7 @@ def _rota_por_bairro(db: Session, bairro: str) -> Optional[RotaModel]:
 
 
 def _rota_out(r: RotaModel, prontos: int = 0) -> RotaOut:
-    return RotaOut(id=r.id, nome=r.nome, bairros=_lista_bairros(r.bairros), motorista_id=r.motorista_id, ativa=bool(r.ativa), prontos=prontos)
+    return RotaOut(id=r.id, nome=r.nome, bairros=_lista_bairros(r.bairros), motorista_id=r.motorista_id, ativa=bool(r.ativa), taxa=float(r.taxa or 0), prontos=prontos)
 
 
 def _validar_motorista(db: Session, motorista_id: Optional[int]) -> None:
@@ -1091,7 +1110,7 @@ def criar_rota(dados: RotaIn, _: UserModel = Depends(exigir_perfis(UserRole.ADMI
     if any(_norm(r.nome) == _norm(nome) for r in db.query(RotaModel).all()):
         raise HTTPException(status_code=400, detail="Já existe uma rota com este nome.")
     _validar_motorista(db, dados.motorista_id)
-    r = RotaModel(nome=nome, bairros="\n".join(_lista_bairros(dados.bairros)), motorista_id=dados.motorista_id, ativa=dados.ativa)
+    r = RotaModel(nome=nome, bairros="\n".join(_lista_bairros(dados.bairros)), motorista_id=dados.motorista_id, ativa=dados.ativa, taxa=dados.taxa)
     db.add(r)
     db.commit()
     db.refresh(r)
@@ -1108,6 +1127,7 @@ def editar_rota(rota_id: int, dados: RotaIn, _: UserModel = Depends(exigir_perfi
         raise HTTPException(status_code=400, detail="Já existe uma rota com este nome.")
     _validar_motorista(db, dados.motorista_id)
     r.nome, r.bairros, r.motorista_id, r.ativa = nome, "\n".join(_lista_bairros(dados.bairros)), dados.motorista_id, dados.ativa
+    r.taxa = dados.taxa
     db.commit()
     return _rota_out(r)
 
@@ -1338,7 +1358,7 @@ def gerar_etiqueta(
         cabecalho, destino = f"ROTA: {pedido.rota_bairro or '—'}", pedido.endereco_entrega or ""
     itens = []
     for i in pedido.itens:
-        medidas = f" {i.largura_mm:g}x{i.altura_mm:g}" if i.largura_mm and i.altura_mm else (f" {i.largura_mm:g}" if i.largura_mm else "")
+        medidas = f" ({i.largura_mm:g} g)" if i.largura_mm else ""
         itens.append(f"{i.quantidade:g}x {i.produto.nome}{medidas}")
     return HTMLResponse(content=html_etiqueta(pedido.codigo_pedido, cabecalho, pedido.cliente_nome, destino, itens,
                                               total_pecas, codigo_barras))
@@ -1367,7 +1387,7 @@ def listar_pedidos(user: UserModel = Depends(usuario_atual), db: Session = Depen
 
 
 @app.get("/api/v1/usuarios/motoristas", tags=["Usuários"])
-def listar_motoristas(_: UserModel = Depends(exigir_perfis(UserRole.ADMIN)), db: Session = Depends(get_db)):
+def listar_motoristas(_: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.ESTOQUE, UserRole.CAIXA)), db: Session = Depends(get_db)):
     return [{"id": u.id, "nome": u.nome}
             for u in db.query(UserModel).filter(UserModel.role == UserRole.MOTORISTA)]
 
@@ -1404,7 +1424,7 @@ def icone_png(tam: int):
 @app.post("/api/v1/clientes", status_code=status.HTTP_201_CREATED, response_model=ClienteOut, tags=["Clientes"])
 def cadastrar_cliente(
     dados: ClienteCreate,
-    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     novo = CustomerModel(**dados.model_dump())
@@ -1416,7 +1436,7 @@ def cadastrar_cliente(
 
 @app.get("/api/v1/clientes", response_model=List[ClienteOut], tags=["Clientes"])
 def listar_clientes(
-    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
+    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.GARCOM, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     return db.query(CustomerModel).order_by(CustomerModel.nome).limit(1000).all()
@@ -1448,7 +1468,7 @@ def entrada_estoque(
 def aprovar_orcamento(
     pedido_id: int,
     dados: PagamentoRequest,
-    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     pedido = buscar_pedido(db, pedido_id)
@@ -1483,7 +1503,7 @@ def aprovar_orcamento(
 @app.post("/api/v1/pedidos/{pedido_id}/cancelar", tags=["Pedidos"])
 def cancelar_orcamento(
     pedido_id: int,
-    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR)),
+    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     pedido = buscar_pedido(db, pedido_id)
@@ -1495,10 +1515,30 @@ def cancelar_orcamento(
     return {"mensagem": "Orçamento cancelado."}
 
 
+class LocalizacaoEntregaIn(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
+@app.patch("/api/v1/pedidos/{pedido_id}/localizacao", tags=["Pedidos"])
+def definir_localizacao_entrega(pedido_id: int, dados: LocalizacaoEntregaIn,
+                                _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.ESTOQUE, UserRole.CAIXA)),
+                                db: Session = Depends(get_db)):
+    pedido = db.get(OrderModel, pedido_id)
+    if not pedido:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado.")
+    if pedido.tipo_entrega != "ENTREGA":
+        raise HTTPException(status_code=400, detail="Só pedidos de delivery possuem ponto de entrega.")
+    pedido.latitude_entrega = dados.latitude
+    pedido.longitude_entrega = dados.longitude
+    db.commit()
+    return {"ok": True, "pedido_id": pedido.id, "latitude": pedido.latitude_entrega, "longitude": pedido.longitude_entrega}
+
+
 @app.post("/api/v1/pedidos/{pedido_id}/retirar", tags=["Pedidos"])
 def entregar_retirada(
     pedido_id: int,
-    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.ESTOQUE)),
+    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.ESTOQUE, UserRole.GARCOM, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     pedido = buscar_pedido(db, pedido_id)
@@ -1511,7 +1551,7 @@ def entregar_retirada(
 
 @app.get("/api/v1/relatorios/resumo", tags=["Relatórios"])
 def resumo_do_dia(
-    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
+    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     inicio = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
@@ -1557,7 +1597,7 @@ def brl(v) -> str:
 @app.get("/api/v1/pedidos/{pedido_id}/comprovante-html", response_class=HTMLResponse, tags=["Pedidos"])
 def comprovante(
     pedido_id: int,
-    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.ESTOQUE, UserRole.FINANCEIRO)),
+    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.ESTOQUE, UserRole.FINANCEIRO, UserRole.GARCOM, UserRole.CAIXA)),
     db: Session = Depends(get_db),
 ):
     p = buscar_pedido(db, pedido_id)
@@ -1566,7 +1606,7 @@ def comprovante(
     for i in p.itens:
         medidas = ""
         if i.largura_mm:
-            medidas = f" ({i.largura_mm:g}x{i.altura_mm:g} mm)" if i.altura_mm else f" ({i.largura_mm:g} mm)"
+            medidas = f" ({i.largura_mm:g} g)"
         linhas += f"<tr><td>{i.quantidade}x {esc(i.produto.nome)}{esc(medidas)}</td><td class='d'>{brl(i.subtotal)}</td></tr>"
     titulo = "ORÇAMENTO" if p.status == OrderStatus.ORCAMENTO else "COMPROVANTE DE VENDA"
     forma = (p.forma_pagamento or "—").replace("_", " ").title()
@@ -1849,7 +1889,7 @@ def _online(dt) -> bool:
 
 
 @app.get("/api/v1/rastreio/frota", tags=["Rastreio"])
-def rastreio_frota(_: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.ESTOQUE)),
+def rastreio_frota(_: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.ESTOQUE, UserRole.CAIXA)),
                    db: Session = Depends(get_db)):
     """Última posição, velocidade e situação de cada caminhão."""
     inicio_dia = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
@@ -1879,7 +1919,7 @@ def rastreio_frota(_: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole
 
 @app.get("/api/v1/rastreio/{motorista_id}/trilha", tags=["Rastreio"])
 def rastreio_trilha(motorista_id: int, horas: int = Query(8, ge=1, le=72),
-                    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.ESTOQUE)),
+                    _: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.ESTOQUE, UserRole.CAIXA)),
                     db: Session = Depends(get_db)):
     pts = (db.query(TelemetriaModel)
            .filter(TelemetriaModel.motorista_id == motorista_id,
@@ -1971,14 +2011,14 @@ def _a_receber(db: Session, user: UserModel) -> list:
 
 
 @app.get("/api/v1/financeiro/a-receber", tags=["Financeiro"])
-def listar_a_receber(user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
+def listar_a_receber(user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)),
                      db: Session = Depends(get_db)):
     return _a_receber(db, user)
 
 
 @app.post("/api/v1/pedidos/{pedido_id}/receber", tags=["Financeiro"])
 def receber_pagamento(pedido_id: int, dados: ReceberRequest,
-                      user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
+                      user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)),
                       db: Session = Depends(get_db)):
     pedido = buscar_pedido(db, pedido_id)
     if pedido.status == OrderStatus.ORCAMENTO:
@@ -2026,13 +2066,13 @@ def _resumo_caixa(db: Session, cx: CaixaModel) -> dict:
 
 
 @app.get("/api/v1/caixa/atual", tags=["Caixa"])
-def caixa_atual(user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)), db: Session = Depends(get_db)):
+def caixa_atual(user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)), db: Session = Depends(get_db)):
     cx = _caixa_aberto(db, user.id)
     return _resumo_caixa(db, cx) if cx else None
 
 
 @app.post("/api/v1/caixa/abrir", tags=["Caixa"])
-def abrir_caixa(dados: AbrirCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
+def abrir_caixa(dados: AbrirCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)),
                 db: Session = Depends(get_db)):
     if _caixa_aberto(db, user.id):
         raise HTTPException(status_code=409, detail="Você já tem um caixa aberto.")
@@ -2044,7 +2084,7 @@ def abrir_caixa(dados: AbrirCaixaRequest, user: UserModel = Depends(exigir_perfi
 
 
 @app.post("/api/v1/caixa/movimento", tags=["Caixa"])
-def movimento_caixa(dados: MovCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
+def movimento_caixa(dados: MovCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)),
                     db: Session = Depends(get_db)):
     cx = _caixa_aberto(db, user.id)
     if not cx:
@@ -2058,7 +2098,7 @@ def movimento_caixa(dados: MovCaixaRequest, user: UserModel = Depends(exigir_per
 
 
 @app.post("/api/v1/caixa/fechar", tags=["Caixa"])
-def fechar_caixa(dados: FecharCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO)),
+def fechar_caixa(dados: FecharCaixaRequest, user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)),
                  db: Session = Depends(get_db)):
     cx = _caixa_aberto(db, user.id)
     if not cx:

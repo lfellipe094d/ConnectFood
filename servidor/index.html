@@ -112,6 +112,9 @@ body.bordo{font-size:18px}body.bordo button,body.bordo input,body.bordo select{m
  #panel td::before{content:attr(data-l);font-weight:600;color:var(--mut);text-align:left;flex:0 0 38%}#panel td[colspan]::before,#panel td:not([data-l])::before{content:none}
  #panel .wrap{background:transparent;border:0;box-shadow:none}#panel .wrap::before,#panel .wrap::after{display:none}}
 @media(max-width:380px){.ic{font-size:1.2rem}#tabs button,#bOut{min-width:4rem}}
+.cg-truck{position:relative;width:38px;height:38px}.cg-truck span{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#64748b;border:3px solid #fff;box-shadow:0 3px 10px #0006;font-size:18px}.cg-truck.on span{background:#ea580c;animation:pulso 2s infinite}.cg-truck.ex span{background:#d12f3a}.cg-truck b{position:absolute;left:50%;top:42px;transform:translateX(-50%);white-space:nowrap;font:700 11px system-ui;background:#1c1410;color:#fff;padding:1px 7px;border-radius:6px}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(234,88,12,.55)}100%{box-shadow:0 0 0 14px transparent}}
+.tools #bRast{color:var(--er);border-color:var(--er)}html[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
 @media print{#nav,.banner,.sbar,#pal,#alr{display:none!important}main{overflow:visible;padding:0!important}}
 .mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:12px}.mesas button{min-height:92px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;background:var(--sf);color:var(--ink);border:1px solid var(--ln);box-shadow:inset 0 1px 0 var(--hi),var(--sh);font-weight:600}.mesas button b{font-size:1.05rem}.mesas small{color:var(--mut);font-weight:600;line-height:1.35}
 .mesas .oc{border-color:var(--ac);background:var(--acs)}.mesas .ct{border-color:var(--er);background:color-mix(in srgb,var(--er) 12%,var(--sf))}.mesas .on{outline:3px solid var(--ac);outline-offset:2px}
@@ -134,8 +137,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PFX=location.pathname.replace(/\/[^\/]*$/,''),BASE=location.protocol.startsWith('http')?PFX:'http://127.0.0.1:8000',K=k=>k+PFX;   // PFX = /ir/<empresa> quando aberto pelo gateway; K separa o login de cada empresa
 const ST={ORCAMENTO:'Orçamento',PENDENTE_SEPARACAO:'Aguardando preparo',EM_SEPARACAO:'Em preparo',SEPARADO_E_ETIQUETADO:'Pronto para retirada/entrega',EM_ROTA:'Saiu para entrega',CONCLUIDO:'Concluído'};
-const STG=Object.keys(ST).slice(1),PIPE=Object.keys(ST),ALL=['ADMIN','VENDEDOR','ESTOQUE','MOTORISTA','FINANCEIRO'];
-const TABS=[['inicio','Visão geral',ALL],['venda','PDV / Novo pedido',['ADMIN','VENDEDOR']],['mesas','Mesas',['ADMIN','VENDEDOR','ESTOQUE']],['pedidos','Pedidos',['ADMIN','VENDEDOR','ESTOQUE','FINANCEIRO']],['sep','Cozinha',['ADMIN','ESTOQUE']],['log','Delivery',['ADMIN']],['rotas','Zonas de entrega',['ADMIN']],['bordo','Minhas entregas',['MOTORISTA']],['clientes','Clientes',['ADMIN','VENDEDOR','FINANCEIRO']],['produtos','Cardápio e estoque',ALL],['caixa','Caixa',['ADMIN','VENDEDOR','FINANCEIRO']],['receber','A receber',['ADMIN','VENDEDOR','FINANCEIRO']],['relatorios','Relatórios',['ADMIN','VENDEDOR','FINANCEIRO']],['calc','Calculadoras',['ADMIN','VENDEDOR','ESTOQUE','FINANCEIRO']],['users','Equipe',['ADMIN']],['config','Configurações',['ADMIN']]];
+const STG=Object.keys(ST).slice(1),PIPE=Object.keys(ST),ALL=['ADMIN','VENDEDOR','ESTOQUE','MOTORISTA','FINANCEIRO','GARCOM','CAIXA'];
+const TABS=[['inicio','Visão geral',ALL],['venda','PDV / Novo pedido',['ADMIN','VENDEDOR','GARCOM','CAIXA']],['mesas','Mesas',['ADMIN','VENDEDOR','ESTOQUE','GARCOM','CAIXA']],['pedidos','Pedidos',['ADMIN','VENDEDOR','ESTOQUE','FINANCEIRO','GARCOM','CAIXA']],['sep','Cozinha',['ADMIN','ESTOQUE']],['log','Delivery',['ADMIN','ESTOQUE','CAIXA']],['rotas','Zonas de entrega',['ADMIN']],['bordo','Minhas entregas',['MOTORISTA']],['clientes','Clientes',['ADMIN','VENDEDOR','FINANCEIRO','CAIXA']],['produtos','Cardápio e estoque',ALL],['caixa','Caixa',['ADMIN','VENDEDOR','FINANCEIRO','CAIXA']],['receber','A receber',['ADMIN','VENDEDOR','FINANCEIRO','CAIXA']],['relatorios','Relatórios',['ADMIN','VENDEDOR','FINANCEIRO']],['calc','Calculadoras',['ADMIN','VENDEDOR','ESTOQUE','FINANCEIRO','GARCOM','CAIXA']],['users','Equipe',['ADMIN']],['config','Configurações',['ADMIN']]];
 const load=k=>localStorage.getItem(k)||sessionStorage.getItem(k);
 let S={token:load(K('tk')),user:JSON.parse(load(K('us'))||'null'),prods:[],orders:[],mot:[],tab:'inicio',timer:null};
 const can=t=>!!S.user&&TABS.some(x=>x[0]===t&&x[2].includes(S.user.role));
@@ -182,13 +185,13 @@ function vTrocarSenha(obr){$('#tabs').innerHTML='';$('#panel').innerHTML=`<h2 ta
 async function refresh(){
   if(!S.token)return;
   const [o,p]=await Promise.all([api('/api/v1/pedidos'),api('/api/v1/produtos')]);S.orders=o;S.prods=p;if(!AV.vistos)AV.vistos=new Set(o.map(x=>x.id));
-  if(S.user.role==='ADMIN')S.mot=await api('/api/v1/usuarios/motoristas');drawNav()}
+  if(['ADMIN','ESTOQUE','CAIXA'].includes(S.user.role))S.mot=await api('/api/v1/usuarios/motoristas');drawNav()}
 const IC={receber:'💳',relatorios:'📊',config:'⚙️',inicio:'🏠',venda:'🍽️',pedidos:'📋',sep:'👨‍🍳',clientes:'👤',produtos:'🍲',caixa:'💰',users:'👥'};
 function drawNav(){
   $('#tabs').innerHTML=TABS.filter(t=>can(t[0])).map(([id,l],i)=>{const n=BADGE[id]?BADGE[id]():0,on=id===S.tab;
   return `<button role="tab" id="t-${id}" aria-selected="${on}" tabindex="${on?0:-1}" aria-controls="panel" aria-keyshortcuts="Alt+${i+1}" data-act="go" data-v="${id}"><span class="ic" aria-hidden="true">${IC[id]}</span><span class="lb">${l}${n?` <span class="bd">${n}<span class="sr"> em aberto</span></span>`:''}</span><span class="sc" aria-hidden="true">${i<9?'Alt+'+(i+1):'&nbsp;'}</span></button>`}).join('')}
 async function go(t,quiet){
-  S.tab=t;if(t!=='bordo')stopSync();clearInterval(S.rt);S.rt=null;if(S.map){try{S.map.remove()}catch{}S.map=null}await refresh();$('#panel').setAttribute('aria-labelledby','t-'+t);await VIEWS[t]();
+  S.tab=t;if(t!=='bordo')stopSync();clearInterval(S.rt);S.rt=null;if(S.map){try{S.map.remove()}catch{}S.map=null}if(S.mapEntregas){try{S.mapEntregas.remove()}catch{}S.mapEntregas=null}await refresh();$('#panel').setAttribute('aria-labelledby','t-'+t);await VIEWS[t]();
   if(!quiet){const h=$('#panel h2');if(h){h.tabIndex=-1;h.focus()}}}
 $('#tabs').addEventListener('keydown',e=>{
   const b=[...document.querySelectorAll('#tabs [role=tab]')],i=b.indexOf(document.activeElement);if(i<0)return;
@@ -198,10 +201,10 @@ $('#tabs').addEventListener('keydown',e=>{
 /* ---------- componentes ---------- */
 const track=s=>`<div class="track" aria-hidden="true">${STG.map((x,i)=>`<i class="${i<=STG.indexOf(s)?'f':''}"></i>`).join('')}</div>`;
 const money=v=>'R$ '+(+v||0).toFixed(2).replace('.',',');
-const UNI={UN:'un',M2:'porção',ML:'L',KG:'kg'};
+const UNI={UN:'un',M2:'un',ML:'kg',KG:'kg'};
 const FORMAS={DINHEIRO:'Dinheiro',PIX:'PIX',CARTAO_DEBITO:'Cartão de débito',CARTAO_CREDITO:'Cartão de crédito',A_PRAZO:'A prazo'};
 const fopts=()=>'<option value="">Selecione</option>'+Object.entries(FORMAS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-const medidas=i=>i.largura_mm?` (${i.largura_mm}${i.altura_mm?' × '+i.altura_mm:''} mm)`:'';
+const medidas=i=>i.largura_mm?` (${i.largura_mm} g)`:'';
 const card=(o,acts='')=>`<article class="card" aria-label="Pedido ${esc(o.codigo_pedido)}"><h3>${esc(o.codigo_pedido)} <span class="pill">${ST[o.status]}</span></h3>${o.status==='ORCAMENTO'?'':track(o.status)}
 <p>${esc(o.cliente_nome)} – ${entregaTxt(o)}<br><span class="mut">${o.rota_bairro?'Rota: '+esc(o.rota_bairro)+' · ':''}ID ${o.id}${o.forma_pagamento?' · '+FORMAS[o.forma_pagamento]+(o.pago?' (pago)':' (a receber)'):''}</span></p>
 <ul>${o.itens.map(i=>`<li>${i.quantidade} × ${esc(nome(i.produto_id))}${medidas(i)}${i.subtotal!=null?' – '+money(i.subtotal):''}</li>`).join('')}</ul>
@@ -223,18 +226,18 @@ async inicio(){
 async venda(){
   await loadCli();await loadCfg();await loadRotas();S.cart=S.cart||[];const podeSep=S.user.role==='ADMIN'||!!(S.cfg&&S.cfg.vendedor_separa);
   $('#panel').innerHTML=`<h2>Novo pedido</h2>${S.prods.length?'':empty('Cadastre produtos antes de vender.')}
-<form class="card" data-f="addItem"><h3>Item</h3><div class="row"><label style="flex:2">Item do cardápio<select name="p" required>${S.prods.map(p=>`<option value="${p.id}">${esc(p.nome)}${p.espessura_mm?' '+p.espessura_mm+' mm':''}${p.cor?' '+esc(p.cor):''} – ${money(p.preco_unitario)}/${UNI[p.unidade]||'un'}</option>`).join('')}</select></label>
-<label style="max-width:6rem">Peças<input name="q" type="number" min="1" value="1" required></label><label style="max-width:8.5rem">Largura (mm)<input name="l" type="number" min="1" step="any"></label><label style="max-width:8.5rem">Altura (mm)<input name="a" type="number" min="1" step="any"></label><button>Adicionar</button></div><p id="prev" class="mut" aria-live="polite"></p></form>
+<form class="card" data-f="addItem"><h3>Item</h3><div class="row"><label style="flex:2">Item do cardápio<select name="p" required>${S.prods.map(p=>`<option value="${p.id}">${esc(p.nome)}${p.espessura_mm?' '+p.espessura_mm+' g':''}${p.cor?' '+esc(p.cor):''} – ${money(p.preco_unitario)}/${UNI[p.unidade]||'un'}</option>`).join('')}</select></label>
+<label style="max-width:6rem">Qtd<input name="q" type="number" min="1" value="1" required></label><label style="max-width:9rem">Peso (g)<input name="l" type="number" min="1" step="any" placeholder="só a quilo"></label><label style="flex:1">Observação do item<input name="n" maxlength="60" placeholder="ex.: sem cebola, ao ponto"></label><button>Adicionar</button></div><p id="prev" class="mut" aria-live="polite"></p></form>
 <div class="card wrap" id="cart"></div>
 <form class="card" data-f="venda"><h3>Fechamento</h3><div class="row"><label style="flex:2">Cliente<input name="cliente_nome" list="dlc" placeholder="Consumidor" autocomplete="off"></label><datalist id="dlc">${S.clientes.map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist>
-<label>Modo de entrega<select name="tipo_entrega"><option value="ENTREGA">Entrega por rota</option><option value="RETIRADA">Retirada no balcão</option><option value="TRANSPORTADORA">Transportadora</option></select></label></div>
-<div class="row" id="endrow"><label style="flex:2">Endereço de entrega<input name="endereco_entrega"></label>${rotaCampo()}<label id="trlb" hidden>Transportadora<input name="transportadora" list="dlt" autocomplete="off" placeholder="Nome da transportadora"></label><datalist id="dlt">${[...new Set(S.orders.map(o=>o.transportadora).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+<label>Tipo de pedido<select name="tipo_entrega"><option value="RETIRADA">Salão / balcão / retirada</option><option value="ENTREGA">Delivery (entrega)</option></select></label></div>
+<div class="row" id="endrow"><label style="flex:2">Endereço de entrega (rua, número, referência, telefone)<input name="endereco_entrega" placeholder="Rua das Flores, 120 – ao lado da padaria – (48) 99999-0000"></label>${rotaCampo()}</div>
 <div class="row"><label>Desconto (R$)<input name="desconto" type="number" min="0" step="0.01" value="0"></label><label>Forma de pagamento<select name="forma_pagamento">${fopts()}</select></label><label>Valor recebido (R$)<input name="valor_recebido" type="number" min="0" step="0.01"></label><label>Vencimento (se a prazo)<input name="vencimento" type="date"></label></div>
 <label>Observações<input name="observacao"></label><div id="tot" class="kv" style="margin-top:8px" aria-live="polite"></div>
 <div class="row"><button>Finalizar venda</button>${podeSep?'<button type="button" data-act="finsep">Enviar para preparo</button>':''}<button type="button" data-act="orc">Salvar como orçamento</button></div></form>`;
   if(S.pre){const s=$('[data-f=addItem] select');if(s)s.value=S.pre;S.pre=null}drawCart();prevItem();modoEntrega($('[data-f=venda]'))},
 async pedidos(){
-  const fl=S.flt||'',ps=S.orders.filter(o=>!fl||o.status===fl),vend=['ADMIN','VENDEDOR'].includes(S.user.role);
+  const fl=S.flt||'',ps=S.orders.filter(o=>!fl||o.status===fl),vend=['ADMIN','VENDEDOR','CAIXA'].includes(S.user.role);
   $('#panel').innerHTML=`<h2>Pedidos</h2><div class="row"><label style="max-width:20rem">Situação<select id="flt"><option value="">Todas</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===fl?' selected':''}>${v}</option>`).join('')}</select></label><label style="max-width:22rem">Buscar<input data-filtro placeholder="cliente ou código"></label></div>`+'<div data-filtravel>'+(ps.length?ps.map(o=>card(o,acoesPedido(o,vend))).join(''):empty('Nenhum pedido nesta situação.'))+'</div>'},
 async clientes(){
   await loadCli();
@@ -290,10 +293,10 @@ async log(){
   `<h3>Em rota (${er.length})</h3>`+(er.length?er.map(o=>card(o,`<p>Motorista: ${esc((S.mot.find(m=>m.id===o.motorista_id)||{}).nome||'ID '+o.motorista_id)}</p>`)).join(''):empty('Nenhum pedido em rota.'))},
 async rotas(){
   await loadRotas();const mot=S.mot||[],opts=sel=>'<option value="">Sem motorista padrão</option>'+mot.map(m=>`<option value="${m.id}"${m.id===sel?' selected':''}>${esc(m.nome)}</option>`).join(''),
-    campos=r=>`<div class="row"><label>Nome da rota<input name="nome" required minlength="2" value="${esc(r?r.nome:'')}" placeholder="ex.: Zona Norte"></label><label>Motorista padrão<select name="motorista_id">${opts(r&&r.motorista_id)}</select></label></div><label>Bairros atendidos (um por linha)<textarea name="bairros" rows="4">${esc(r?r.bairros.join('\n'):'')}</textarea></label>`;
-  $('#panel').innerHTML=`<h2>Zonas de entrega</h2><p class="mut">Defina os setores. Na venda, o bairro do cliente escolhe a rota; na Logística, cada rota sai de uma vez com o motorista.</p>
+    campos=r=>`<div class="row"><label>Nome da zona<input name="nome" required minlength="2" value="${esc(r?r.nome:'')}" placeholder="ex.: Zona Norte"></label><label>Motorista padrão<select name="motorista_id">${opts(r&&r.motorista_id)}</select></label><label>Taxa de entrega (R$)<input name="taxa" type="number" min="0" step="0.01" value="${r?r.taxa:0}"></label></div><label>Bairros atendidos (um por linha)<textarea name="bairros" rows="4">${esc(r?r.bairros.join('\n'):'')}</textarea></label>`;
+  $('#panel').innerHTML=`<h2>Zonas de entrega</h2><p class="mut">Defina as zonas de entrega e a taxa de cada uma. No pedido, a taxa da zona é somada ao total; no Delivery, você envia os prontos ao entregador.</p>
   <form class="card" data-f="rotaNova"><h3 style="margin-top:0">Nova rota</h3>${campos()}<div class="row" style="margin-top:8px"><button>Criar rota</button></div></form>`+
-  (S.rotas.length?S.rotas.map(r=>`<details class="card"><summary>${esc(r.nome)} ${r.ativa?'':'<span class="pill">inativa</span>'} <span class="mut">· ${r.bairros.length} bairro(s)${r.prontos?` · ${r.prontos} pronto(s)`:''}</span></summary><form data-f="rotaEd" data-id="${r.id}" style="margin-top:10px">${campos(r)}<label class="chk"><input type="checkbox" name="ativa" ${r.ativa?'checked':''}> Rota ativa</label><div class="row" style="margin-top:8px"><button>Salvar</button><button type="button" class="del" data-act="rotaDel" data-v="${r.id}">Remover</button></div></form></details>`).join(''):empty('Nenhuma rota cadastrada ainda.'))},
+  (S.rotas.length?S.rotas.map(r=>`<details class="card"><summary>${esc(r.nome)} ${r.ativa?'':'<span class="pill">inativa</span>'} <span class="mut">· taxa ${money(r.taxa)} · ${r.bairros.length} bairro(s)${r.prontos?` · ${r.prontos} pronto(s)`:''}</span></summary><form data-f="rotaEd" data-id="${r.id}" style="margin-top:10px">${campos(r)}<label class="chk"><input type="checkbox" name="ativa" ${r.ativa?'checked':''}> Rota ativa</label><div class="row" style="margin-top:8px"><button>Salvar</button><button type="button" class="del" data-act="rotaDel" data-v="${r.id}">Remover</button></div></form></details>`).join(''):empty('Nenhuma rota cadastrada ainda.'))},
 bordo(){
   const er=S.orders.filter(o=>o.status==='EM_ROTA');
   $('#panel').innerHTML=`<h2>Bordo</h2><section class="card" aria-labelledby="hb"><h3 id="hb">Turno</h3>
@@ -310,17 +313,17 @@ async produtos(){
   const adm=S.user.role==='ADMIN',ent=['ADMIN','ESTOQUE'].includes(S.user.role),num=(n,l,v='')=>`<label>${l}<input name="${n}" type="number" min="0" step="any" value="${v}"></label>`;
   $('#panel').innerHTML=`<h2>Cardápio e estoque</h2>`+(adm?`<form class="card" data-f="prod"><div class="row"><label>Código / SKU<input name="codigo_barras" required></label><label style="flex:2">Descrição<input name="nome" required></label>
   <label>Tipo<select name="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
-  <label>Vendido por<select name="unidade"><option value="UN">Unidade / porção</option><option value="KG">Quilo (kg)</option></select></label></div>
+  <label>Vendido por<select name="unidade"><option value="UN">Unidade / porção</option><option value="ML">A quilo (pesado na balança)</option><option value="KG">Insumo em kg</option></select></label></div>
   <div class="row">${num('espessura_mm','Peso / porção (g)')}<label>Cor / acabamento<input name="cor" placeholder="ex.: sem glúten, vegano, picante"></label><label style="flex:2">Imagem do prato (opcional)<input type="file" id="silfile" accept="image/*"><input type="hidden" name="silhueta" id="silval"></label><div id="silprev"></div>${num('quantidade_atual','Estoque inicial',0)}${num('estoque_minimo','Estoque mínimo',0)}${num('preco_custo','Custo (R$)',0)}<label>Preço de venda (R$)<input name="preco_unitario" type="number" min="0" step="0.01" required></label><button>Cadastrar</button></div></form>`:'')+
   `${ent?estoqueForms():''}<label style="max-width:22rem">Buscar produto<input data-filtro placeholder="nome, código ou categoria"></label><div class="card wrap" data-filtravel>${S.prods.length?`<table><caption>Estoque</caption><thead><tr><th scope="col">Produto</th><th scope="col">Detalhes</th><th scope="col" class="num">Disponível</th><th scope="col" class="num">Mínimo</th><th scope="col" class="num">Preço</th>${ent?'<th scope="col">Ações</th>':''}</tr></thead><tbody>`+
   S.prods.map(p=>{const d=p.quantidade_atual-p.quantidade_reservada,u=UNI[p.unidade]||'un',baixo=p.tipo!=='SERVICO'&&p.estoque_minimo>0&&d<=p.estoque_minimo;
-  return `<tr><td><span class="pn">${silImg(p.silhueta)}<span>${esc(p.nome)}<br><span class="mut">${esc(p.codigo_barras)}</span></span></span></td><td>${esc(TIPOS[p.tipo]||p.tipo)}${p.espessura_mm?' · '+p.espessura_mm+' mm':''}${p.cor?' · '+esc(p.cor):''}</td><td class="num">${p.tipo==='SERVICO'?'–':d.toFixed(2)+' '+u}${baixo?' <b>(BAIXO)</b>':''}</td><td class="num">${p.estoque_minimo||0}</td><td class="num">${money(p.preco_unitario)}/${u}</td>${ent?`<td>${adm?`<button class="sec" data-act="sil" data-v="${p.id}">Silhueta</button> `:''}<button data-act="entrada" data-v="${p.id}" aria-label="Entrada de estoque de ${esc(p.nome)}">Entrada</button> <button data-act="movs" data-v="${p.id}" aria-label="Movimentos de ${esc(p.nome)}">Movimentos</button>${adm?` <button class="del" data-act="del" data-v="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button>`:''}</td>`:''}</tr>`}).join('')+'</tbody></table>':'<p class="mut">Nenhum produto cadastrado.</p>'}</div><div id="movs"></div>`},
+  return `<tr><td><span class="pn">${silImg(p.silhueta)}<span>${esc(p.nome)}<br><span class="mut">${esc(p.codigo_barras)}</span></span></span></td><td>${esc(TIPOS[p.tipo]||p.tipo)}${p.espessura_mm?' · '+p.espessura_mm+' g':''}${p.cor?' · '+esc(p.cor):''}</td><td class="num">${p.tipo==='SERVICO'?'–':d.toFixed(2)+' '+u}${baixo?' <b>(BAIXO)</b>':''}</td><td class="num">${p.estoque_minimo||0}</td><td class="num">${money(p.preco_unitario)}/${u}</td>${ent?`<td>${adm?`<button class="sec" data-act="sil" data-v="${p.id}">Silhueta</button> `:''}<button data-act="entrada" data-v="${p.id}" aria-label="Entrada de estoque de ${esc(p.nome)}">Entrada</button> <button data-act="movs" data-v="${p.id}" aria-label="Movimentos de ${esc(p.nome)}">Movimentos</button>${adm?` <button class="del" data-act="del" data-v="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button>`:''}</td>`:''}</tr>`}).join('')+'</tbody></table>':'<p class="mut">Nenhum produto cadastrado.</p>'}</div><div id="movs"></div>`},
 async users(){
   const [us,cfg]=await Promise.all([api('/api/v1/usuarios'),api('/api/v1/configuracoes')]);S.cfg=cfg;
   $('#panel').innerHTML=`<h2>Usuários e acessos</h2>
   <form class="card" data-f="cfg"><h3>Regras da empresa</h3><label class="chk"><input type="checkbox" name="vendedor_separa" ${cfg.vendedor_separa?'checked':''}> Vendedor pode enviar pedido para preparo na própria venda (lojas pequenas)</label><div class="row" style="margin-top:8px"><button>Salvar regras</button></div></form>
   <form class="card" data-f="user"><h3>Novo usuário</h3><div class="row"><label style="flex:2">Nome completo<input id="unome" name="nome" required minlength="2"></label><label>Usuário (login)<input id="uuser" name="usuario" required minlength="3" autocapitalize="none"></label>
-  <label>Perfil<select id="urole" name="role">${['VENDEDOR','ESTOQUE','MOTORISTA','FINANCEIRO','ADMIN'].map(r=>`<option>${r}</option>`).join('')}</select></label></div><p class="mut" id="udesc">${PERFIL_DESC.VENDEDOR}</p>
+  <label>Perfil<select id="urole" name="role">${['VENDEDOR','GARCOM','CAIXA','ESTOQUE','MOTORISTA','FINANCEIRO','ADMIN'].map(r=>`<option>${r}</option>`).join('')}</select></label></div><p class="mut" id="udesc">${PERFIL_DESC.VENDEDOR}</p>
   <div class="row"><label>Senha provisória<input id="usenha" name="senha" required minlength="6" value="${gerarSenha()}"></label><button type="button" data-act="gerasenha">Gerar outra</button></div>
   <label class="chk"><input type="checkbox" name="trocar" checked> Pedir para a pessoa criar a própria senha no primeiro acesso</label><div class="row" style="margin-top:8px"><button>Criar usuário</button></div></form>
   <div class="card wrap"><table><caption>Usuários (${us.length})</caption><thead><tr><th scope="col">Nome</th><th scope="col">Usuário</th><th scope="col">Perfil</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>${us.map(u=>`<tr><td>${esc(u.nome)}</td><td>${esc(u.usuario)}</td><td>${u.role}</td><td>${u.ativo===false?'<b>Desativado</b>':'Ativo'}${u.trocar_senha?' · senha provisória':''}</td><td><button data-act="uativo" data-v="${u.id}" data-a="${u.ativo===false?1:0}">${u.ativo===false?'Reativar':'Desativar'}</button> <button data-act="ureset" data-v="${u.id}">Nova senha</button></td></tr>`).join('')}</tbody></table></div>`}
@@ -328,18 +331,18 @@ async users(){
 
 /* ---------- venda (PDV) ---------- */
 const loadCli=async()=>{try{S.clientes=await api('/api/v1/clientes')}catch{S.clientes=[]}};
-const calc=(p,q,l,a)=>{if(!p)return{c:0,s:0};let c=q;if(p.unidade==='M2')c=(l||0)*(a||0)/1e6*q;else if(p.unidade==='ML')c=(l||0)/1000*q;c=Math.round(c*1e4)/1e4;return{c,s:Math.round(c*p.preco_unitario*100)/100}};
+const calc=(p,q,l,a)=>{if(!p)return{c:0,s:0};let c=q;if(p.unidade==='ML')c=(l||0)/1000*q;c=Math.round(c*1e4)/1e4;return{c,s:Math.round(c*p.preco_unitario*100)/100}};
 const prodDe=id=>S.prods.find(p=>p.id===id);
-const cartTot=()=>S.cart.reduce((t,i)=>t+calc(prodDe(i.produto_id),i.quantidade,i.largura_mm,i.altura_mm).s,0);
+const cartTot=()=>S.cart.reduce((t,i)=>t+calc(prodDe(i.produto_id),i.quantidade,i.largura_mm).s,0);
 function prevItem(){const f=$('[data-f=addItem]');if(!f)return;const p=prodDe(+f.p.value);if(!p)return;
-  f.l.disabled=p.unidade==='UN';f.a.disabled=p.unidade!=='M2';
-  const r=calc(p,+f.q.value||0,+f.l.value,+f.a.value);
-  $('#prev').textContent=p.unidade==='UN'?`Subtotal: ${money(r.s)}`:`Consumo: ${r.c.toFixed(3)} ${UNI[p.unidade]} · Subtotal: ${money(r.s)}`}
+  f.l.disabled=p.unidade!=='ML';
+  const r=calc(p,+f.q.value||0,+f.l.value);
+  $('#prev').textContent=p.unidade==='ML'?`Peso total: ${r.c.toFixed(3)} kg · Subtotal: ${money(r.s)}`:`Subtotal: ${money(r.s)}`}
 function drawCart(){const c=$('#cart');if(!c)return;
-  c.innerHTML=S.cart.length?`<table><caption>Itens da venda</caption><thead><tr><th scope="col">Produto</th><th scope="col">Medidas</th><th scope="col" class="num">Peças</th><th scope="col" class="num">Subtotal</th><th scope="col">Ação</th></tr></thead><tbody>`+S.cart.map((i,k)=>{const p=prodDe(i.produto_id);return `<tr><td>${esc(p.nome)}</td><td>${i.largura_mm?i.largura_mm+(i.altura_mm?' × '+i.altura_mm:'')+' mm':'–'}</td><td class="num">${i.quantidade}</td><td class="num">${money(calc(p,i.quantidade,i.largura_mm,i.altura_mm).s)}</td><td><button type="button" class="del" data-act="rmCart" data-v="${k}" aria-label="Remover item ${k+1}">Remover</button></td></tr>`}).join('')+'</tbody></table>':'<p class="mut">Nenhum item adicionado.</p>';
+  c.innerHTML=S.cart.length?`<table><caption>Itens da venda</caption><thead><tr><th scope="col">Produto</th><th scope="col">Detalhes</th><th scope="col" class="num">Qtd</th><th scope="col" class="num">Subtotal</th><th scope="col">Ação</th></tr></thead><tbody>`+S.cart.map((i,k)=>{const p=prodDe(i.produto_id);return `<tr><td>${esc(p.nome)}</td><td>${[i.largura_mm?i.largura_mm+' g':'',i.nota?'📝 '+esc(i.nota):''].filter(Boolean).join(' · ')||'–'}</td><td class="num">${i.quantidade}</td><td class="num">${money(calc(p,i.quantidade,i.largura_mm,i.altura_mm).s)}</td><td><button type="button" class="del" data-act="rmCart" data-v="${k}" aria-label="Remover item ${k+1}">Remover</button></td></tr>`}).join('')+'</tbody></table>':'<p class="mut">Nenhum item adicionado.</p>';
   drawTot()}
-function drawTot(){const f=$('[data-f=venda]');if(!f)return;const sub=cartTot(),d=Math.min(+f.desconto.value||0,sub),tot=sub-d;
-  $('#tot').innerHTML=`<div>Subtotal<b>${money(sub)}</b></div><div>Total a pagar<b style="color:#c00000;background:#ffffc0">${money(tot)}</b></div>`+(f.forma_pagamento.value==='DINHEIRO'&&f.valor_recebido.value?`<div>Troco<b>${money(Math.max(0,+f.valor_recebido.value-tot))}</b></div>`:'')}
+function drawTot(){const f=$('[data-f=venda]');if(!f)return;const sub=cartTot(),d=Math.min(+f.desconto.value||0,sub),tx=taxaSel(f),tot=sub-d+tx;
+  $('#tot').innerHTML=`<div>Subtotal<b>${money(sub)}</b></div>${tx?`<div>Taxa de entrega<b>${money(tx)}</b></div>`:''}<div>Total a pagar<b style="color:#c00000;background:#ffffc0">${money(tot)}</b></div>`+(f.forma_pagamento.value==='DINHEIRO'&&f.valor_recebido.value?`<div>Troco<b>${money(Math.max(0,+f.valor_recebido.value-tot))}</b></div>`:'')}
 async function finalizar(orc,separar){
   if(!S.cart.length)throw new Error('Adicione pelo menos um item.');
   if(!orc&&!$('[data-f=venda]').forma_pagamento.value)throw new Error('Escolha a forma de pagamento.');
@@ -347,7 +350,7 @@ async function finalizar(orc,separar){
   if(d.tipo_entrega==='ENTREGA'&&(S.rotas||[]).some(r=>r.ativa)&&!d.rota_id)throw new Error('Escolha a rota de entrega.');
   if(d.tipo_entrega==='TRANSPORTADORA'&&!(d.transportadora||'').trim())throw new Error('Informe a transportadora.');
   try{
-    const r=await api('/api/v1/pedidos',{method:'POST',json:{cliente_id:cli?cli.id:null,cliente_nome:d.cliente_nome||'Consumidor',tipo_entrega:d.tipo_entrega,endereco_entrega:d.tipo_entrega==='RETIRADA'?'':(d.endereco_entrega||''),rota_id:ent&&d.rota_id?+d.rota_id:null,rota_bairro:ent?(d.rota_bairro||''):'',transportadora:d.tipo_entrega==='TRANSPORTADORA'?(d.transportadora||''):'',desconto:+d.desconto||0,forma_pagamento:orc?null:(d.forma_pagamento||null),valor_recebido:d.valor_recebido?+d.valor_recebido:null,observacao:d.observacao||null,vencimento:d.vencimento||null,orcamento:orc,separar_agora:sep,itens:S.cart}});
+    const r=await api('/api/v1/pedidos',{method:'POST',json:{cliente_id:cli?cli.id:null,cliente_nome:d.cliente_nome||'Consumidor',tipo_entrega:d.tipo_entrega,endereco_entrega:d.tipo_entrega==='RETIRADA'?'':(d.endereco_entrega||''),rota_id:ent&&d.rota_id?+d.rota_id:null,rota_bairro:ent?(d.rota_bairro||''):'',transportadora:d.tipo_entrega==='TRANSPORTADORA'?(d.transportadora||''):'',desconto:+d.desconto||0,forma_pagamento:orc?null:(d.forma_pagamento||null),valor_recebido:d.valor_recebido?+d.valor_recebido:null,observacao:[d.observacao,...S.cart.filter(i=>i.nota).map(i=>nome(i.produto_id)+': '+i.nota)].filter(Boolean).join(' | ').slice(0,300)||null,vencimento:d.vencimento||null,orcamento:orc,separar_agora:sep,itens:S.cart.map(i=>({produto_id:i.produto_id,quantidade:i.quantidade,largura_mm:i.largura_mm,altura_mm:null}))}});
     S.cart=[];AV.meus.add(r.id);
     if(r.separado)abrir(`/api/v1/pedidos/${r.id}/etiqueta-html`).catch(()=>{});
     toast(`${orc?'Orçamento':'Venda'} ${r.codigo_pedido} – ${money(r.total)}${r.troco?' · Troco '+money(r.troco):''}${r.separado?' · separado, estoque baixado':''}`);go('venda',true)
@@ -380,12 +383,13 @@ const estoqueForms=()=>{const o=S.prods.filter(p=>p.tipo!=='SERVICO').map(p=>`<o
 /* ---------- apoio: mapas, rastreio, usuários ---------- */
 const loadRotas=async()=>{try{S.rotas=await api('/api/v1/rotas')}catch{S.rotas=[]}};
 const rotaDoBairro=b=>(S.rotas||[]).find(r=>r.ativa&&r.bairros.some(x=>semAcento(x)===semAcento(b)));
-const rotaCampo=()=>{const rs=(S.rotas||[]).filter(r=>r.ativa);return rs.length?`<label id="rtlb">Rota de entrega<select name="rota_id"><option value="">Selecione a rota</option>${rs.map(r=>`<option value="${r.id}">${esc(r.nome)}</option>`).join('')}</select></label>`:`<label id="rtlb">Endereço / bairro<input name="rota_bairro"></label>`};
+const taxaSel=f=>{if(!f.tipo_entrega||f.tipo_entrega.value!=='ENTREGA'||!f.rota_id)return 0;const r=(S.rotas||[]).find(r=>r.id===+f.rota_id.value);return r?+r.taxa||0:0};
+const rotaCampo=()=>{const rs=(S.rotas||[]).filter(r=>r.ativa);return rs.length?`<label id="rtlb">Zona de entrega<select name="rota_id"><option value="">Selecione a zona</option>${rs.map(r=>`<option value="${r.id}">${esc(r.nome)}${r.taxa?' · taxa '+money(r.taxa):''}</option>`).join('')}</select></label>`:`<label id="rtlb">Endereço / bairro<input name="rota_bairro"></label>`};
 const modoEntrega=f=>{if(!f)return;const m=f.tipo_entrega.value,rt=$('#rtlb'),tr=$('#trlb');$('#endrow').hidden=m==='RETIRADA';if(rt)rt.hidden=m!=='ENTREGA';if(tr)tr.hidden=m!=='TRANSPORTADORA'};
 const selecionarRota=(f,b)=>{if(f.rota_id){const r=rotaDoBairro(b||'');f.rota_id.value=r?r.id:''}else if(f.rota_bairro)f.rota_bairro.value=b||''};
 const entregaTxt=o=>o.tipo_entrega==='RETIRADA'?'<b>Retirada no balcão</b>':o.tipo_entrega==='TRANSPORTADORA'?`<b>Transportadora: ${esc(o.transportadora||'—')}</b>${o.rastreio?' · rastreio '+esc(o.rastreio):''}${o.endereco_entrega?' · '+esc(o.endereco_entrega):''}`:esc(o.endereco_entrega)+' '+mapaLink(o);
 const loadCfg=async()=>{try{S.cfg=await api('/api/v1/configuracoes')}catch{S.cfg={}}};
-const PERFIL_DESC={VENDEDOR:'Faz vendas e orçamentos, cadastra clientes e vê o caixa.',ESTOQUE:'Separa pedidos, dá entrada no estoque e acompanha a frota.',MOTORISTA:'Usa só a tela Bordo (GPS, navegação e entregas).',FINANCEIRO:'Caixa, contas a receber e relatórios de todas as vendas; consulta pedidos, clientes e cardápio, sem alterar pedidos nem estoque.',ADMIN:'Acesso total, inclusive usuários e configurações.'};
+const PERFIL_DESC={VENDEDOR:'Faz vendas e orçamentos, cadastra clientes e vê o caixa.',ESTOQUE:'Separa pedidos, dá entrada no estoque e acompanha a frota.',MOTORISTA:'Usa só a tela Bordo (GPS, navegação e entregas).',GARCOM:'Lança pedidos nas mesas e envia à cozinha, vê o cardápio e o mapa de mesas; não dá desconto nem recebe pagamento.',CAIXA:'Abre e fecha o caixa, recebe contas das mesas e do balcão, faz vendas de balcão e entrega pedidos; não vê relatórios completos.',FINANCEIRO:'Caixa, contas a receber e relatórios de todas as vendas; consulta pedidos, clientes e cardápio, sem alterar pedidos nem estoque.',ADMIN:'Acesso total, inclusive usuários e configurações.'};
 const gerarSenha=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 const sugerirUsuario=n=>{const a=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/\s+/).filter(Boolean);return((a[0]||'')+(a.length>1?'.'+a[a.length-1]:'')).replace(/[^a-z0-9._-]/g,'')};
 const enderecoCompleto=o=>[o.endereco_entrega,o.rota_bairro].filter(Boolean).join(', ');
@@ -498,26 +502,25 @@ function mostrarIdent(){
   const ms=casar(r,$('#imgtipo')?.value||''),hex='#'+r.rgb.map(v=>v.toString(16).padStart(2,'0')).join(''),venda=can('venda');
   o.innerHTML=`<div class="card idg"><img class="idimg" src="${r.url}" alt="Foto enviada"><div><h3>Silhueta detectada</h3>${silImg(bitsHex(r.bits))}<h3>Cor predominante</h3><div class="idsw" style="background:${hex}"></div><p class="mut">${hex.toUpperCase()}</p>
   ${r.rank.slice(0,3).map(x=>`<div class="idbar"><span>${x.nome}</span><i style="--w:${Math.round(x.p*100)}%"></i><b>${Math.round(x.p*100)}%</b></div>`).join('')}</div></div>
-  <div class="card wrap">${ms.length?`<table><caption>Produtos compatíveis no seu cadastro</caption><thead><tr><th scope="col">Produto</th><th scope="col">Tipo</th><th scope="col" class="num">Cor</th><th scope="col" class="num">Forma</th><th scope="col" class="num">Disponível</th>${venda?'<th scope="col">Ação</th>':''}</tr></thead><tbody>${ms.map(({p,cs,fs})=>`<tr><td><span class="pn">${silImg(p.silhueta)}<span>${esc(p.nome)}${p.espessura_mm?' · '+p.espessura_mm+' mm':''}<br><span class="mut">${esc(p.cor||'')}</span></span></span></td><td>${esc(TIPOS[p.tipo]||p.tipo)}</td><td class="num">${Math.round(cs*100)}%</td><td class="num">${fs==null?'–':Math.round(fs*100)+'%'}</td><td class="num">${(p.quantidade_atual-p.quantidade_reservada).toFixed(2)} ${UNI[p.unidade]||'un'}</td>${venda?`<td><button data-act="usarprod" data-v="${p.id}">Usar na venda</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="mut">Nenhum produto compatível. Cadastre a cor e a silhueta dos produtos na aba Produtos.</p>'}</div>
+  <div class="card wrap">${ms.length?`<table><caption>Produtos compatíveis no seu cadastro</caption><thead><tr><th scope="col">Produto</th><th scope="col">Tipo</th><th scope="col" class="num">Cor</th><th scope="col" class="num">Forma</th><th scope="col" class="num">Disponível</th>${venda?'<th scope="col">Ação</th>':''}</tr></thead><tbody>${ms.map(({p,cs,fs})=>`<tr><td><span class="pn">${silImg(p.silhueta)}<span>${esc(p.nome)}${p.espessura_mm?' · '+p.espessura_mm+' g':''}<br><span class="mut">${esc(p.cor||'')}</span></span></span></td><td>${esc(TIPOS[p.tipo]||p.tipo)}</td><td class="num">${Math.round(cs*100)}%</td><td class="num">${fs==null?'–':Math.round(fs*100)+'%'}</td><td class="num">${(p.quantidade_atual-p.quantidade_reservada).toFixed(2)} ${UNI[p.unidade]||'un'}</td>${venda?`<td><button data-act="usarprod" data-v="${p.id}">Usar na venda</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="mut">Nenhum produto compatível. Cadastre a cor e a silhueta dos produtos na aba Produtos.</p>'}</div>
   <p class="mut">Estimativa por cor e forma. Medidas, liga e acabamento não são identificados: confira antes de vender.</p>`}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='imgid'&&t.files[0])run(async()=>{const r=await analisarImagem(t.files[0]);if(S.idlast)URL.revokeObjectURL(S.idlast.url);S.idlast=r;mostrarIdent()})();
   if(t.id==='imgtipo')mostrarIdent();
   if(t.id==='silfile'&&t.files[0])run(async()=>{const h=bitsHex(await mascaraDeArquivo(t.files[0]));$('#silval').value=h;$('#silprev').innerHTML=silImg(h)+' <span class="mut">Silhueta capturada</span>'})()});
 const SUBMIT={
-async rotaNova(f){const d=Object.fromEntries(new FormData(f));await api('/api/v1/rotas',{method:'POST',json:{nome:d.nome,bairros:d.bairros||'',motorista_id:d.motorista_id?+d.motorista_id:null,ativa:true}});toast('Rota criada.');go('rotas',true)},
-async rotaEd(f){const d=Object.fromEntries(new FormData(f));await api(`/api/v1/rotas/${f.dataset.id}`,{method:'PUT',json:{nome:d.nome,bairros:d.bairros||'',motorista_id:d.motorista_id?+d.motorista_id:null,ativa:!!d.ativa}});toast('Rota salva.');go('rotas',true)},
+async rotaNova(f){const d=Object.fromEntries(new FormData(f));await api('/api/v1/rotas',{method:'POST',json:{nome:d.nome,bairros:d.bairros||'',motorista_id:d.motorista_id?+d.motorista_id:null,taxa:+d.taxa||0,ativa:true}});toast('Zona criada.');go('rotas',true)},
+async rotaEd(f){const d=Object.fromEntries(new FormData(f));await api(`/api/v1/rotas/${f.dataset.id}`,{method:'PUT',json:{nome:d.nome,bairros:d.bairros||'',motorista_id:d.motorista_id?+d.motorista_id:null,taxa:+d.taxa||0,ativa:!!d.ativa}});toast('Zona salva.');go('rotas',true)},
 async rotaLote(f){const r=await api(`/api/v1/rotas/${f.dataset.id}/despachar`,{method:'POST',json:{motorista_id:f.m.value?+f.m.value:null}});toast(r.mensagem);go('log',true)},
 async transp(f){const r=await api(`/api/v1/pedidos/${f.dataset.id}/despachar-transportadora`,{method:'POST',json:{transportadora:f.t.value||null,rastreio:f.r.value||null}});toast(r.mensagem);go('log',true)},
 async login(f){const d=Object.fromEntries(new FormData(f));await enter(d.usuario,d.senha,!!d.rem,S.adm)},
 async first(f){const d=Object.fromEntries(new FormData(f));await api('/api/v1/usuarios',{method:'POST',json:{...d,role:'ADMIN'}});await enter(d.usuario,d.senha,true,true)},
 async prod(f){const d=Object.fromEntries(new FormData(f));
   await api('/api/v1/produtos',{method:'POST',json:{codigo_barras:d.codigo_barras,nome:d.nome,tipo:d.tipo,unidade:d.unidade,espessura_mm:d.espessura_mm?+d.espessura_mm:null,cor:d.cor||null,quantidade_atual:+d.quantidade_atual||0,estoque_minimo:+d.estoque_minimo||0,preco_custo:+d.preco_custo||0,preco_unitario:+d.preco_unitario,silhueta:d.silhueta||null}});toast('Produto cadastrado.');go('produtos',true)},
-addItem(f){const p=prodDe(+f.p.value),l=+f.l.value||null,a=+f.a.value||null;
-  if(p.unidade==='M2'&&!(l&&a))throw new Error('Informe peso da porção em gramas.');
-  if(p.unidade==='ML'&&!l)throw new Error('Informe o volume em litros.');
-  S.cart.push({produto_id:p.id,quantidade:+f.q.value,largura_mm:p.unidade==='UN'?null:l,altura_mm:p.unidade==='M2'?a:null});
-  drawCart();f.q.value=1;f.l.value='';f.a.value='';prevItem();f.p.focus()},
+addItem(f){const p=prodDe(+f.p.value),l=+f.l.value||null;
+  if(p.unidade==='ML'&&!l)throw new Error('Informe o peso em gramas.');
+  S.cart.push({produto_id:p.id,quantidade:+f.q.value,largura_mm:p.unidade==='ML'?l:null,altura_mm:null,nota:f.n.value.trim()});
+  drawCart();f.q.value=1;f.l.value='';f.n.value='';prevItem();f.p.focus()},
 venda(){return finalizar(false)},
 async abrircaixa(f){await api('/api/v1/caixa/abrir',{method:'POST',json:{valor_abertura:+f.valor_abertura.value||0}});toast('Caixa aberto.');go('caixa',true)},
 async movcaixa(f){const d=Object.fromEntries(new FormData(f));await api('/api/v1/caixa/movimento',{method:'POST',json:{tipo:d.tipo,valor:+d.valor,motivo:d.motivo}});toast('Movimento registrado.');go('caixa',true)},
@@ -664,6 +667,7 @@ function avisos(){if(!S.user)return[];const a=[],low=S.prods.filter(p=>p.tipo!==
   if(v&&can('receber'))a.push(['💳',`${v} conta(s) vencida(s)`,'Veja quem precisa ser cobrado','receber']);
   if(cnt('PENDENTE_SEPARACAO')&&can('sep'))a.push(['👨‍🍳',`${cnt('PENDENTE_SEPARACAO')} na fila da cozinha`,'Prepare e marque como pronto','sep']);
   if(lg>0&&can('log'))a.push(['🛵',`${lg} delivery pronto(s) para sair`,'Escolha o entregador','log']);
+  const pj=S.orders.filter(o=>o.status==='SEPARADO_E_ETIQUETADO'&&o.tipo_entrega==='RETIRADA').length;if(pj&&can('pedidos')&&!can('sep'))a.push(['🍽️',`${pj} pedido(s) pronto(s) para servir`,'Leve à mesa e marque como entregue','pedidos']);
   if(cnt('ORCAMENTO')&&can('pedidos'))a.push(['📋',`${cnt('ORCAMENTO')} orçamento(s) em aberto`,'Aprove ou acompanhe','pedidos']);
   return a}
 function sino(){const n=avisos().length,b=$('#bAlr .bd');b.hidden=!n;b.textContent=n}
@@ -728,7 +732,7 @@ VIEWS.mesas=async function(){const N=nMesas(),ab=n=>S.orders.filter(o=>o.status!
   est=n=>{const l=ab(n);if(!l.length)return['',`Livre`];const t=l.reduce((s,o)=>s+(o.total||0)-(o.pago?o.total||0:o.valor_pago||0),0),pend=l.some(o=>['PENDENTE_SEPARACAO','EM_SEPARACAO'].includes(o.status));return[pend?'oc':'ct',`${l.length} pedido(s) · ${money(t)}<br>${Math.max(...l.map(minutos))} min${pend?' · cozinha':' · conta'}`]},
   sel=S.mesaSel,ls=sel?ab(sel):[];
   $('#panel').innerHTML=`<h2>Mesas</h2><div class="row"><label style="max-width:10rem">Nº de mesas<input id="nmesas" type="number" min="1" max="60" value="${N}"></label><p class="mut" style="flex:2;margin:0">Lance o pedido usando o nome “Mesa 5”. A mesa fica ocupada até o pedido ser entregue e pago.</p></div><div class="mesas">${Array.from({length:N},(_,i)=>{const n=i+1,[c,t]=est(n);return `<button type="button" class="${c}${sel===n?' on':''}" data-mesa="${n}"><b>Mesa ${n}</b><small>${t}</small></button>`}).join('')}</div>`+
-  (sel?`<section class="card" style="margin-top:14px"><h3>Mesa ${sel}</h3>${ls.length?`<ul>${ls.map(o=>`<li>${esc(o.codigo_pedido)} · ${ST[o.status]} · ${money(o.total)}${saldo(o)>0.005?' · saldo '+money(saldo(o)):' · pago'}</li>`).join('')}</ul>`:'<p class="mut">Mesa livre.</p>'}<div class="row"><button type="button" data-mesaact="pedido">Lançar pedido</button>${ls.length?'<button type="button" class="sec" data-mesaact="conta">Dividir conta</button><button type="button" class="sec" data-mesaact="pagar">Receber</button>':''}</div></section>`:'')};
+  (sel?`<section class="card" style="margin-top:14px"><h3>Mesa ${sel}</h3>${ls.length?`<ul>${ls.map(o=>`<li>${esc(o.codigo_pedido)} · ${ST[o.status]} · ${money(o.total)}${saldo(o)>0.005?' · saldo '+money(saldo(o)):' · pago'}</li>`).join('')}</ul>`:'<p class="mut">Mesa livre.</p>'}<div class="row"><button type="button" data-mesaact="pedido">Lançar pedido</button>${ls.length?'<button type="button" class="sec" data-mesaact="conta">Dividir conta</button>'+(can('receber')?'<button type="button" class="sec" data-mesaact="pagar">Receber</button>':''):''}</div></section>`:'')};
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mesa]'),a=e.target.closest('[data-mesaact]');
   if(m){S.mesaSel=+m.dataset.mesa;run(()=>go('mesas',true))()}
   else if(a){const n=S.mesaSel,tot=S.orders.filter(o=>o.status!=='ORCAMENTO'&&mesaRe(n).test(o.cliente_nome)&&saldo(o)>0.005).reduce((s,o)=>s+saldo(o),0);
@@ -755,6 +759,80 @@ document.addEventListener('click',e=>{if(e.target.id!=='bCard')return;const g={}
   f.contentDocument.close();f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),6e4)});
 
 const _cl=VIEWS.clientes;VIEWS.clientes=async function(){await _cl();if(S.user.role==='FINANCEIRO')$('[data-f=cliente]')?.remove()};
+
+/* Perfis Garçom e Caixa: o garçom lança a conta da mesa (vai direto à cozinha), o caixa recebe */
+const _vg=VIEWS.venda;VIEWS.venda=async function(){await _vg();if(S.user.role!=='GARCOM')return;const f=$('[data-f=venda]');if(!f)return;
+  f.forma_pagamento.value='A_PRAZO';f.tipo_entrega.value='RETIRADA';f.tipo_entrega.dispatchEvent(new Event('change',{bubbles:true}));
+  ['desconto','forma_pagamento','valor_recebido','vencimento'].forEach(n=>f[n].closest('label').hidden=true);f.tipo_entrega.closest('label').hidden=true;
+  f.cliente_nome.required=true;f.cliente_nome.placeholder='Mesa ou comanda';f.querySelector('h3').textContent='Mesa e envio';
+  f.querySelector('button:not([type])').textContent='Enviar à cozinha';f.querySelectorAll('[data-act=orc],[data-act=finsep]').forEach(b=>b.hidden=true)};
+
+/* ---------- Delivery: painel, mapa com alfinetes e rastreamento ao vivo ---------- */
+const ago=i=>{if(!i)return'sem sinal';const s=(Date.now()-new Date(i))/1e3;return s<20?'agora':s<3600?`há ${Math.max(1,Math.round(s/60))} min`:s<86400?`há ${Math.round(s/3600)} h`:'há mais de 1 dia'};
+const RAST={w:null,t:null,pos:null,bat:null,ult:null,erro:'',on:false,wl:null};
+/* entregador: só envia a posição depois que liga, com aviso visível o tempo todo */
+function rastUI(){const b=$('#bRast'),bt=$('#rastBtn'),i=$('#rastInfo');if(b)b.hidden=!RAST.on;
+  if(bt)bt.textContent=RAST.on?'Parar de compartilhar localização':'Compartilhar minha localização';
+  if(i)i.textContent=RAST.on?(RAST.erro||(RAST.ult?'Enviando. Último envio às '+RAST.ult.toLocaleTimeString('pt-BR'):'Aguardando sinal de GPS…')):(RAST.erro||'Desligado.')}
+function rastParar(){if(RAST.w!=null)navigator.geolocation.clearWatch(RAST.w);clearInterval(RAST.t);try{RAST.wl&&RAST.wl.release()}catch{}Object.assign(RAST,{w:null,t:null,pos:null,on:false,wl:null});rastUI()}
+async function rastEnvia(){if(!S.token||!S.user||S.user.role!=='MOTORISTA')return rastParar();const p=RAST.pos;if(!p)return;const c=p.coords;
+  try{await api('/api/v1/bordo/sincronizar',{method:'POST',json:{latitude:+c.latitude.toFixed(6),longitude:+c.longitude.toFixed(6),velocidade:Math.max(0,Math.min(400,(c.speed||0)*3.6)),precisao:Number.isFinite(c.accuracy)?c.accuracy:null,rumo:typeof c.heading==='number'&&c.heading>=0&&c.heading<=360?c.heading:null,bateria:RAST.bat}});RAST.ult=new Date();RAST.erro=''}
+  catch(e){RAST.erro='Falha ao enviar: '+e.message}rastUI()}
+function rastLigar(){if(!navigator.geolocation)throw new Error('Este aparelho não oferece localização.');if(RAST.on)return;if(!isSecureContext)throw new Error('A localização só funciona em endereço seguro (https) ou neste computador.');
+  RAST.on=true;RAST.erro='';
+  RAST.w=navigator.geolocation.watchPosition(p=>{RAST.pos=p;if(RAST.erro==='Sem sinal de GPS.')RAST.erro=''},e=>{RAST.erro=e.code===1?'Permissão de localização negada.':'Sem sinal de GPS.';if(e.code===1)rastParar();rastUI()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  try{navigator.getBattery&&navigator.getBattery().then(b=>RAST.bat=Math.round(b.level*100))}catch{}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>RAST.wl=l).catch(()=>{})}catch{}
+  RAST.t=setInterval(rastEnvia,8000);rastUI()}
+document.addEventListener('click',e=>{if(e.target.id==='rastBtn')run(async()=>RAST.on?(rastParar(),toast('Compartilhamento desligado.')):(rastLigar(),toast('Localização ligada. A loja vê você no mapa.')))();if(e.target.closest('#bRast'))rastParar()});
+$('.banner .tools:last-child').insertAdjacentHTML('afterbegin','<button id="bRast" type="button" hidden title="Você está compartilhando a localização. Toque para parar.">● Localização ligada</button>');
+const _bo=VIEWS.bordo;VIEWS.bordo=function(){_bo();const q=$('#panel>p.mut'),h=$('#panel h2');if(q)q.textContent='Suas entregas. Sua localização só é enviada à loja se você ligar o rastreamento abaixo.';
+  const c='<section class="card" id="rastCard"><h3>Rastreamento</h3><p class="mut" style="margin-top:0">Ao ligar, sua posição é enviada enquanto o app estiver aberto e a loja vê você no mapa do delivery. Você pode desligar quando quiser.</p><div class="row"><button type="button" id="rastBtn" class="grande"></button></div><p class="mut" id="rastInfo" aria-live="polite" style="margin:0"></p></section>';
+  (q||h)&&(q||h).insertAdjacentHTML('afterend',c);rastUI()};
+/* loja: mapa único com alfinetes dos pedidos e entregadores ao vivo */
+S.trk={m:{},line:null,fit:true};
+function rastEnquadra(){const l=Object.values(S.trk.m).map(m=>m.getLatLng());if(l.length&&S.mapEntregas)S.mapEntregas.fitBounds(L.latLngBounds(l),{padding:[50,50],maxZoom:15})}
+async function rastAtualiza(){const mp=S.mapEntregas;if(!mp||!$('#rastbar')||!window.L)return;let f;
+  try{f=await api('/api/v1/rastreio/frota')}catch(e){$('#rastSt').textContent='Não foi possível ler os entregadores: '+e.message;return}
+  const vivos=f.filter(x=>x.latitude!=null&&x.longitude!=null),vis=new Set(),on=f.filter(x=>x.online).length;
+  vivos.forEach(x=>{vis.add(x.motorista_id);const ll=[x.latitude,x.longitude],ic=L.divIcon({className:'',html:`<div class="cg-truck${x.online?' on':''}${x.excessos_hoje?' ex':''}"><span>🛵</span><b>${esc(x.nome.split(' ')[0])}</b></div>`,iconSize:[38,38],iconAnchor:[19,19],popupAnchor:[0,-22]}),
+    pop=`<b>${esc(x.nome)}</b> · ${x.online?'online':'sem sinal'}<br>${Math.round(x.velocidade)} km/h${x.bateria!=null?' · 🔋 '+Math.round(x.bateria)+'%':''}<br>${x.pedido_ativo?'Pedido '+esc(x.pedido_ativo)+(x.destino?'<br>'+esc(x.destino):''):'Sem entrega ativa'}<br><span style="opacity:.7">Atualizado ${ago(x.atualizado_em)}${x.excessos_hoje?' · '+x.excessos_hoje+' excesso(s) de velocidade hoje':''}</span>`;
+    const m=S.trk.m[x.motorista_id];if(m){m.setLatLng(ll);m.setIcon(ic);m.setPopupContent(pop)}else S.trk.m[x.motorista_id]=L.marker(ll,{icon:ic,zIndexOffset:900}).addTo(mp).bindPopup(pop)});
+  Object.keys(S.trk.m).forEach(id=>{if(!vis.has(+id)){mp.removeLayer(S.trk.m[id]);delete S.trk.m[id]}});
+  if(S.trk.fit&&vivos.length){S.trk.fit=false;rastEnquadra()}
+  $('#rastSt').textContent=f.length?`${on} entregador(es) online de ${f.length} · atualizado às ${new Date().toLocaleTimeString('pt-BR')}`:'Nenhum entregador compartilhou localização ainda. Peça para tocar em "Compartilhar minha localização" na tela Minhas entregas.';
+  const sel=$('#rastTr'),at=sel.value;sel.innerHTML='<option value="">Nenhuma</option>'+f.map(x=>`<option value="${x.motorista_id}">${esc(x.nome)}</option>`).join('');sel.value=f.some(x=>String(x.motorista_id)===at)?at:'';
+  if(S.trk.line){mp.removeLayer(S.trk.line);S.trk.line=null}
+  if(sel.value){try{const t=await api(`/api/v1/rastreio/${sel.value}/trilha?horas=${$('#rastH').value}`);if(t.length>1&&S.mapEntregas===mp)S.trk.line=L.polyline(t.map(q=>[q[0],q[1]]),{color:'#ea580c',weight:4,opacity:.85,dashArray:'1 7',lineCap:'round'}).addTo(mp)}catch{}}
+  $('#rastLista').innerHTML=f.length?`<div class="card wrap"><table><caption>Entregadores (${f.length})</caption><thead><tr><th scope="col">Entregador</th><th scope="col">Situação</th><th scope="col" class="num">Velocidade</th><th scope="col" class="num">Bateria</th><th scope="col">Entrega</th><th scope="col">Atualizado</th><th scope="col">Mapa</th></tr></thead><tbody>${f.map(x=>`<tr><td data-l="Entregador">${esc(x.nome)}</td><td data-l="Situação"><span class="pill">${x.online?'Online':'Sem sinal'}</span></td><td class="num" data-l="Velocidade">${Math.round(x.velocidade)} km/h</td><td class="num" data-l="Bateria">${x.bateria!=null?Math.round(x.bateria)+'%':'–'}</td><td data-l="Entrega">${x.pedido_ativo?esc(x.pedido_ativo)+' · '+x.entregas_em_rota+' em rota':'–'}</td><td data-l="Atualizado">${ago(x.atualizado_em)}</td><td data-l="Mapa">${S.trk.m[x.motorista_id]?`<button class="sec" data-ct="${x.motorista_id}">Centralizar</button>`:'–'}</td></tr>`).join('')}</tbody></table></div>`:''}
+function rastLiga(on){SETP('rast',on?'1':'0');clearInterval(S.rt);S.rt=null;
+  if(on){S.trk.fit=true;rastAtualiza();S.rt=setInterval(rastAtualiza,10000)}
+  else{Object.values(S.trk.m).forEach(m=>S.mapEntregas&&S.mapEntregas.removeLayer(m));S.trk.m={};if(S.trk.line&&S.mapEntregas)S.mapEntregas.removeLayer(S.trk.line);S.trk.line=null;$('#rastLista').innerHTML='';$('#rastSt').textContent='Desligado. Ligue para ver os entregadores no mapa.'}}
+const CORES={PENDENTE_SEPARACAO:'#eab308',EM_SEPARACAO:'#f59e0b',SEPARADO_E_ETIQUETADO:'#2563eb',EM_ROTA:'#9333ea',CONCLUIDO:'#16a34a'};
+VIEWS.log=async function(){
+  const dl=S.orders.filter(o=>o.tipo_entrega==='ENTREGA'&&o.status!=='ORCAMENTO'),ab=dl.filter(o=>o.status!=='CONCLUIDO'),prep=ab.filter(o=>['PENDENTE_SEPARACAO','EM_SEPARACAO'].includes(o.status)),pr=ab.filter(o=>o.status==='SEPARADO_E_ETIQUETADO'),er=ab.filter(o=>o.status==='EM_ROTA'),
+    hj=dl.filter(o=>o.status==='CONCLUIDO'&&(o.criado_em||'').slice(0,10)===hoje()).length,semPin=ab.filter(o=>o.latitude_entrega==null||o.longitude_entrega==null),mot=S.mot||[],
+    linha=(o,x='')=>`<li style="padding:8px 0;border-bottom:1px dashed var(--ln)">${x}<b>${esc(o.codigo_pedido)}</b> · ${esc(o.cliente_nome)} · ${money(o.total)}<br><span class="mut">${esc(o.endereco_entrega)}${o.rota_bairro?' · Zona '+esc(o.rota_bairro):''}${o.taxa_entrega?' · taxa '+money(o.taxa_entrega):''} · ${minutos(o)} min</span> <button type="button" class="sec" data-pin="${o.id}" style="min-height:30px;padding:0 10px">${o.latitude_entrega!=null?'📍':'Marcar'}</button></li>`;
+  $('#panel').innerHTML=`<h2>Delivery</h2><div class="kv"><div>Em preparo<b>${prep.length}</b></div><div>Prontos para sair<b>${pr.length}</b></div><div>Em rota<b>${er.length}</b></div><div>Entregues hoje<b>${hj}</b></div></div>
+  <section class="card" id="rastbar"><h3>Mapa e rastreamento</h3><div class="row"><label class="chk"><input type="checkbox" id="rastOn" ${PREF('rast','0')==='1'?'checked':''}> Entregadores ao vivo</label><label style="max-width:14rem">Trilha de<select id="rastTr"><option value="">Nenhuma</option></select></label><label style="max-width:9rem">Período<select id="rastH"><option value="1">1 h</option><option value="4">4 h</option><option value="8" selected>8 h</option><option value="24">24 h</option></select></label><button type="button" class="sec" id="rastFit">Enquadrar entregadores</button></div><p class="mut" id="rastSt" style="margin:0 0 10px">Desligado. Ligue para ver os entregadores no mapa.</p>
+  <div class="row"><label style="flex:2">Pedido para marcar no mapa<select id="pedido-pin"><option value="">Selecione um pedido sem alfinete</option>${semPin.map(o=>`<option value="${o.id}">${esc(o.codigo_pedido)} · ${esc(o.cliente_nome)} · ${esc(o.endereco_entrega)}</option>`).join('')}</select></label></div>
+  <div id="mapa-entregas" style="height:52vh;min-height:320px;border-radius:12px" role="application" aria-label="Mapa do delivery"></div><p class="mut" style="margin:8px 0 0">Escolha um pedido e clique no mapa para fixar o alfinete. 🟡 preparo · 🔵 pronto · 🟣 em rota. Mapa © OpenStreetMap.</p></section><div id="rastLista"></div>
+  <div class="duo" style="grid-template-columns:1fr 1fr;align-items:start"><section class="card"><h3>Prontos para sair (${pr.length})</h3>${pr.length?`<form data-f="envio"><div class="row"><label>Entregador<select name="m" required><option value="">Escolha</option>${mot.map(m=>`<option value="${m.id}">${esc(m.nome)}</option>`).join('')}</select></label><button>Enviar marcados</button></div><ul style="list-style:none;padding:0;margin:0">${pr.map(o=>linha(o,`<label class="chk" style="display:inline-flex;margin-right:6px"><input type="checkbox" name="o" value="${o.id}" checked><span class="sr">Marcar</span></label>`)).join('')}</ul></form>`:'<p class="mut">Nenhum delivery pronto.</p>'}${mot.length?'':'<p class="mut">Cadastre entregadores em Equipe (perfil MOTORISTA).</p>'}</section>
+  <section class="card"><h3>Em rota (${er.length})</h3>${er.length?`<ul style="list-style:none;padding:0;margin:0">${er.map(o=>linha(o,`<span class="pill">${esc((mot.find(m=>m.id===o.motorista_id)||{}).nome||'Entregador')}</span> `)).join('')}</ul>`:'<p class="mut">Ninguém na rua agora.</p>'}<h3 style="margin-top:14px">Em preparo (${prep.length})</h3>${prep.length?`<ul style="list-style:none;padding:0;margin:0">${prep.map(o=>linha(o)).join('')}</ul>`:'<p class="mut">Nada na cozinha para delivery.</p>'}</section></div>`;
+  try{await carregarLeaflet();const mp=S.mapEntregas=L.map('mapa-entregas').setView([-27.6,-48.6],11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp);S.trk={m:{},line:null,fit:true};const pts=[];
+    ab.forEach(o=>{if(o.latitude_entrega==null||o.longitude_entrega==null)return;const ll=[o.latitude_entrega,o.longitude_entrega],c=CORES[o.status]||'#dc2626';pts.push(ll);
+      L.marker(ll,{icon:L.divIcon({className:'',html:`<div style="width:30px;height:30px;background:${c};border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px #0006;display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);color:#fff;font-size:10px;font-weight:800">${o.id}</span></div>`,iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]})}).addTo(mp)
+        .bindPopup(`<b>${esc(o.codigo_pedido)}</b><br>${esc(o.cliente_nome)}<br>${esc(o.endereco_entrega)}<br><b>${esc(ST[o.status])}</b><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${o.latitude_entrega},${o.longitude_entrega}">Abrir rota no Google Maps</a>`)});
+    if(pts.length)mp.fitBounds(pts,{padding:[30,30],maxZoom:14});
+    mp.on('click',run(async e=>{const id=+$('#pedido-pin').value;if(!id){toast('Escolha primeiro o pedido na lista acima do mapa.',false);return}await api(`/api/v1/pedidos/${id}/localizacao`,{method:'PATCH',json:{latitude:e.latlng.lat,longitude:e.latlng.lng}});toast('Alfinete salvo.');await refresh();go('log',true)}));
+    if(PREF('rast','0')==='1')rastLiga(true)}
+  catch(e){S.mapEntregas=null;$('#rastSt').textContent='O mapa não carregou (sem internet?). O painel de envio continua funcionando.';$('#rastOn').disabled=true}};
+SUBMIT.envio=async f=>{const ids=[...f.querySelectorAll('input[name=o]:checked')].map(x=>x.value);if(!f.m.value)throw new Error('Escolha o entregador.');if(!ids.length)throw new Error('Marque pelo menos um pedido.');
+  for(const id of ids)await api(`/api/v1/pedidos/${id}/atribuir-rota`,{method:'PATCH',json:{motorista_id:+f.m.value}});toast(`${ids.length} pedido(s) enviado(s) ao entregador.`);go('log',true)};
+document.addEventListener('change',e=>{if(e.target.id==='rastOn')rastLiga(e.target.checked);else if(e.target.id==='rastTr'||e.target.id==='rastH')rastAtualiza()});
+document.addEventListener('click',e=>{if(e.target.id==='rastFit')rastEnquadra();const c=e.target.closest('[data-ct]');if(c&&S.trk.m[c.dataset.ct]){S.mapEntregas.setView(S.trk.m[c.dataset.ct].getLatLng(),16);S.trk.m[c.dataset.ct].openPopup();$('#mapa-entregas').scrollIntoView({behavior:'smooth',block:'center'})}
+  const p=e.target.closest('[data-pin]');if(p){const s=$('#pedido-pin');if(s){if(![...s.options].some(o=>o.value===p.dataset.pin))toast('Este pedido já tem alfinete. Clique nele no mapa.');else{s.value=p.dataset.pin;$('#mapa-entregas').scrollIntoView({behavior:'smooth',block:'center'});toast('Agora clique no mapa para fixar o alfinete.')}}}});
 
 start();
 </script>
