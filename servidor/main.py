@@ -1549,6 +1549,48 @@ def entregar_retirada(
     return {"mensagem": "Pedido entregue ao cliente."}
 
 
+@app.get("/api/v1/relatorios/dashboard", tags=["Relatórios"])
+def dashboard_gerencial(
+    user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)),
+    db: Session = Depends(get_db),
+):
+    """Indicadores agregados dos últimos sete dias para o painel inicial."""
+    hoje_local = datetime.now().astimezone().date()
+    inicio_data = hoje_local - timedelta(days=6)
+    inicio = datetime.combine(inicio_data, datetime.min.time()).astimezone().astimezone(timezone.utc)
+    consulta = db.query(OrderModel).filter(
+        OrderModel.criado_em >= inicio,
+        OrderModel.status != OrderStatus.ORCAMENTO,
+    )
+    if user.role == UserRole.VENDEDOR:
+        consulta = consulta.filter(OrderModel.vendedor_id == user.id)
+    pedidos = consulta.all()
+    dias = {}
+    for i in range(7):
+        d = inicio_data + timedelta(days=i)
+        dias[d.isoformat()] = {"dia": d.strftime("%d/%m"), "vendas": 0, "pedidos": 0}
+    produtos = {}
+    for pedido in pedidos:
+        dt = _utc(pedido.criado_em).astimezone().date().isoformat()
+        if dt in dias:
+            dias[dt]["vendas"] += float(pedido.total or 0)
+            dias[dt]["pedidos"] += 1
+        for item in pedido.itens:
+            nome_produto = item.produto.nome if item.produto else f"Produto {item.produto_id}"
+            produtos[nome_produto] = produtos.get(nome_produto, 0) + int(item.quantidade or 0)
+    ranking = sorted(
+        [{"nome": nome, "quantidade": qtd} for nome, qtd in produtos.items()],
+        key=lambda x: x["quantidade"], reverse=True
+    )[:5]
+    return {
+        "periodo": "7 dias",
+        "dias": list(dias.values()),
+        "total_periodo": round(sum(x["vendas"] for x in dias.values()), 2),
+        "pedidos_periodo": sum(x["pedidos"] for x in dias.values()),
+        "produtos_mais_vendidos": ranking,
+    }
+
+
 @app.get("/api/v1/relatorios/resumo", tags=["Relatórios"])
 def resumo_do_dia(
     user: UserModel = Depends(exigir_perfis(UserRole.ADMIN, UserRole.VENDEDOR, UserRole.FINANCEIRO, UserRole.CAIXA)),

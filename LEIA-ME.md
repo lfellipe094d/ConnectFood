@@ -82,3 +82,14 @@ Ainda precisam ser desenvolvidos e testados como módulos próprios antes de com
 
 ## Ajuste da barra lateral
 - **Barra lateral:** abre expandida, com todos os módulos, e o botão no topo (ou Ctrl+B) recolhe para só os ícones (passe o mouse para ver o nome; os avisos continuam visíveis). A escolha fica salva. A barra e os botões de busca/avisos **não aparecem na tela de login**. No celular e no tablet a barra continua embaixo.
+
+
+## Atualização 3.2 — painel gerencial e usabilidade
+
+- Dashboard inicial com série de vendas dos últimos sete dias e total de pedidos no período.
+- Pesquisa global (Ctrl+K) em pedidos, clientes, produtos e módulos permitidos ao usuário.
+- Alternância rápida entre tema claro e escuro, mantendo a preferência local.
+- Refinamento do cabeçalho, identidade visual e adaptação dos controles para telas menores.
+
+A pesquisa global considera os registros já carregados na sessão; ela não substitui uma pesquisa paginada no servidor.
+O gráfico é atualizado ao abrir/recarregar a Visão geral. Não é um fluxo de streaming em tempo real.

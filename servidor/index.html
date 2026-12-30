@@ -121,12 +121,86 @@ html:not([data-auth]) #nav,html:not([data-auth]) #bDock,html:not([data-auth]) #b
 @media print{#nav,.banner,.sbar,#pal,#alr{display:none!important}main{overflow:visible;padding:0!important}}
 .mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:12px}.mesas button{min-height:92px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;background:var(--sf);color:var(--ink);border:1px solid var(--ln);box-shadow:inset 0 1px 0 var(--hi),var(--sh);font-weight:600}.mesas button b{font-size:1.05rem}.mesas small{color:var(--mut);font-weight:600;line-height:1.35}
 .mesas .oc{border-color:var(--ac);background:var(--acs)}.mesas .ct{border-color:var(--er);background:color-mix(in srgb,var(--er) 12%,var(--sf))}.mesas .on{outline:3px solid var(--ac);outline-offset:2px}
+
+/* Tela de autenticação: somente marca e formulário ficam visíveis. */
+body.login-screen .app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body.login-screen #nav,
+body.login-screen .dica,
+body.login-screen .sbar,
+body.login-screen .banner .tools,
+body.login-screen .banner .esc {
+  display: none !important;
+}
+body.login-screen .banner {
+  justify-content: center;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+body.login-screen .banner h1 {
+  flex: 0 1 auto;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+body.login-screen main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+}
+body.login-screen #panel {
+  width: min(100%, 30rem);
+  max-width: 30rem;
+  margin: auto;
+}
+body.login-screen #panel > h2 {
+  text-align: center;
+}
+body.login-screen #panel > h2::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+body.login-screen #panel form[data-f="login"] {
+  width: 100%;
+  max-width: 100% !important;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+
+/* ConnectFood 3.2 — acabamento visual e acessibilidade */
+.banner{gap:12px;padding:12px 20px;border-bottom:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 88%,transparent);backdrop-filter:blur(14px)}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:var(--ac);color:#fff;font-weight:900;font-size:1.1rem;box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 28%,transparent)}
+.banner h1{text-transform:none;font-size:1rem;letter-spacing:-.02em}
+.head-actions{display:flex;align-items:center;gap:8px}
+.head-actions button{min-height:38px;box-shadow:none}
+#bBusca{min-width:clamp(9rem,18vw,15rem);display:flex;gap:9px;justify-content:flex-start}
+#bBusca kbd{margin-left:auto}
+#bTema{width:40px;padding:0;font-size:1.05rem}
+.dashboard-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:190px;padding:14px 4px 0}
+.dashboard-day{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0;height:180px}
+.dashboard-day .column{width:min(100%,42px);min-height:4px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac) 45%,var(--acs)));box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 16%,transparent)}
+.dashboard-day b{font-size:.68rem;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dashboard-day small{font-size:.7rem;color:var(--mut)}
+#globalSearch{position:fixed;inset:0;z-index:100;background:rgba(8,12,14,.58);backdrop-filter:blur(5px);display:flex;justify-content:center;align-items:flex-start;padding:12vh 14px 20px}
+#globalSearch .search-box{width:min(620px,100%);max-height:70vh;overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:0 30px 90px #0005;padding:12px}
+#globalSearch input{width:100%;min-height:54px;font-size:1.05rem;border:0;border-bottom:1px solid var(--ln);border-radius:10px;background:transparent}
+#globalSearch .search-results{padding:8px 0;display:grid;gap:4px}
+#globalSearch [data-search-go]{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;box-shadow:none;padding:12px;border-radius:10px}
+#globalSearch [data-search-go]:hover{background:var(--acs);color:var(--ac);transform:none}
+#globalSearch small{display:block;color:var(--mut);font-weight:500}
+@media(max-width:700px){.banner{padding:9px 12px}.head-actions{gap:5px}#bBusca{min-width:40px;width:40px;padding:0;justify-content:center}#bBusca span,#bBusca kbd{display:none}main{padding:12px 12px 20px}.dashboard-chart{gap:4px}.dashboard-day b{font-size:.58rem}}
+
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <div class="app">
-<header class="banner"><span></span><h1>ConnectFood</h1><span class="esc">Pressione Esc para voltar ao Início</span></header>
+<header class="banner"><span class="brand-mark" aria-hidden="true">C</span><h1>ConnectFood</h1><span class="esc">Pressione Esc para voltar ao Início</span><div class="head-actions"><button type="button" class="sec" id="bBusca" aria-label="Pesquisa global" title="Pesquisar (Ctrl+K)">⌕ <span>Pesquisar</span><kbd>Ctrl K</kbd></button><button type="button" class="sec" id="bTema" aria-label="Alternar tema" title="Alternar tema">◐</button></div></header>
 <nav id="nav" aria-label="Módulos do sistema"><div id="tabs" role="tablist" aria-label="Módulos"></div>
 <button id="bOut" data-act="logout" aria-keyshortcuts="Alt+Q" hidden><span class="ic" aria-hidden="true">🚪</span><span class="lb">Sair</span><span class="sc" aria-hidden="true">Alt+Q</span></button></nav>
 <div class="dica">Dica: use Alt+1, Alt+2… para trocar de módulo. Esc volta ao Início.</div>
@@ -134,6 +208,7 @@ html:not([data-auth]) #nav,html:not([data-auth]) #bDock,html:not([data-auth]) #b
 <footer class="sbar"><span id="who">Não conectado</span><b>ConnectFood · Gestão de Restaurante</b><span><button id="bSom" data-act="som" hidden></button> <button id="bSenha" data-act="minhasenha" hidden>Minha senha</button> <button id="bInst" hidden>Instalar app</button> <span id="clk" aria-hidden="true"></span></span></footer>
 </div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="globalSearch" hidden role="dialog" aria-modal="true" aria-label="Pesquisa global"><div class="search-box"><input id="globalSearchInput" type="search" placeholder="Buscar pedidos, clientes, produtos ou módulos..." autocomplete="off"><div class="search-results" id="globalSearchResults"><p class="mut">Digite para pesquisar em seus dados carregados.</p></div><div class="mut" style="font-size:.75rem;padding:4px 10px">Esc para fechar · Enter para abrir o primeiro resultado</div></div></div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -168,6 +243,7 @@ async function enter(usuario,senha,rem,adm){
   st.setItem(K('tk'),S.token);st.setItem(K('us'),JSON.stringify(S.user));start()}
 function logout(){stopSync();AV.vistos=null;AV.st=null;S.token=S.user=null;[localStorage,sessionStorage].forEach(s=>{s.removeItem(K('tk'));s.removeItem(K('us'))});start()}
 function start(){
+  document.body.classList.toggle('login-screen',!S.user);
   $('#who').innerHTML=S.user?`Usuário: <b>${esc(S.user.nome)}</b> (${S.user.role})`:'Não conectado';$('#bOut').hidden=!S.user;
   document.body.classList.toggle('bordo',!!S.user&&S.user.role==='MOTORISTA');$('#bSenha').hidden=!S.user;$('#bSom').hidden=!S.user;somTxt();
   if(!S.token)return vLogin();
@@ -220,10 +296,10 @@ const VIEWS={
 ident(){
   $('#panel').innerHTML=`<h2>Imagem do item</h2><div class="card"><p class="mut">Envie uma foto (upload) da peça: barra, perfil, acessório, chapa, vidro… Use fundo liso de cor diferente, boa luz e a peça inteira no enquadramento. A análise é feita neste aparelho: a imagem não é enviada nem guardada.</p><div class="row"><label style="flex:2">Foto do material<input id="imgid" type="file" accept="image/png,image/jpeg,image/webp"></label><label style="max-width:16rem">Tipo<select id="imgtipo"><option value="">Todos</option>${Object.entries(TIPOS).filter(([k])=>k!=='SERVICO').map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div></div><div id="idres"></div>`;mostrarIdent()},
 async inicio(){
-  let rs=null;if(can('caixa')){try{rs=await api('/api/v1/relatorios/resumo')}catch{}}
+  let rs=null,dash=null;if(can('caixa')){try{[rs,dash]=await Promise.all([api('/api/v1/relatorios/resumo'),api('/api/v1/relatorios/dashboard')])}catch{}}
   const dest={ORCAMENTO:'pedidos',PENDENTE_SEPARACAO:'sep',SEPARADO_E_ETIQUETADO:'log',EM_ROTA:S.user.role==='MOTORISTA'?'bordo':null};
   const rec=S.orders.slice(0,8),low=S.prods.filter(p=>p.tipo!=='SERVICO'&&p.estoque_minimo>0&&p.quantidade_atual-p.quantidade_reservada<=p.estoque_minimo);
-  $('#panel').innerHTML=`<h2>Início</h2>${can('venda')?'<p><button data-act="go" data-v="venda">Novo pedido</button></p>':''}${rs?`<div class="kv"><div>Pedidos hoje<b>${rs.vendas}</b></div><div>Total hoje<b>${money(rs.total)}</b></div><div>A receber<b>${money(rs.a_receber)}</b></div><div>Vencido<b>${money(rs.vencido)}</b></div></div>`:''}${low.length?`<div class="alert" role="status" style="margin-bottom:10px">Estoque baixo: ${low.map(p=>esc(p.nome)).join(', ')}</div>`:''}
+  $('#panel').innerHTML=`<h2>Início</h2>${can('venda')?'<p><button data-act="go" data-v="venda">Novo pedido</button></p>':''}${rs?`<div class="kv"><div>Pedidos hoje<b>${rs.vendas}</b></div><div>Total hoje<b>${money(rs.total)}</b></div><div>A receber<b>${money(rs.a_receber)}</b></div><div>Vencido<b>${money(rs.vencido)}</b></div></div>`:''}${dash?`<section class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h3>Desempenho de vendas</h3><p class="mut" style="margin:0">Últimos 7 dias · ${money(dash.total_periodo)} · ${dash.pedidos_periodo} pedidos</p></div><span class="pill">Atualizado ao abrir</span></div><div class="dashboard-chart" role="img" aria-label="Gráfico de vendas dos últimos sete dias">${dash.dias.map(d=>{const max=Math.max(1,...dash.dias.map(x=>x.vendas));const h=Math.max(3,Math.round(d.vendas/max*145));return `<div class="dashboard-day" title="${d.pedidos} pedidos · ${money(d.vendas)}"><b>${money(d.vendas)}</b><div class="column" style="height:${h}px"></div><small>${d.dia}</small></div>`}).join('')}</div></section>`:''}${low.length?`<div class="alert" role="status" style="margin-bottom:10px">Estoque baixo: ${low.map(p=>esc(p.nome)).join(', ')}</div>`:''}
   <ul class="pipe">${PIPE.map(s=>{const t=dest[s],b=`<b>${cnt(s)}</b>${ST[s]}`;return `<li>${t&&can(t)?`<button data-act="go" data-v="${t}">${b}</button>`:`<div>${b}</div>`}</li>`}).join('')}</ul>
   <div class="card wrap">${rec.length?`<table><caption>Pedidos recentes</caption><thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Situação</th><th scope="col" class="num">Total</th></tr></thead><tbody>${rec.map(o=>`<tr><td>${esc(o.codigo_pedido)}</td><td>${esc(o.cliente_nome)}</td><td>${ST[o.status]}</td><td class="num">${money(o.total)}</td></tr>`).join('')}</tbody></table>`:`<p class="mut">${can('venda')?'Nenhum pedido ainda. Comece em Novo pedido.':'Nenhum pedido por aqui ainda.'}</p>`}</div>`},
 async venda(){
@@ -837,6 +913,45 @@ SUBMIT.envio=async f=>{const ids=[...f.querySelectorAll('input[name=o]:checked')
 document.addEventListener('change',e=>{if(e.target.id==='rastOn')rastLiga(e.target.checked);else if(e.target.id==='rastTr'||e.target.id==='rastH')rastAtualiza()});
 document.addEventListener('click',e=>{if(e.target.id==='rastFit')rastEnquadra();const c=e.target.closest('[data-ct]');if(c&&S.trk.m[c.dataset.ct]){S.mapEntregas.setView(S.trk.m[c.dataset.ct].getLatLng(),16);S.trk.m[c.dataset.ct].openPopup();$('#mapa-entregas').scrollIntoView({behavior:'smooth',block:'center'})}
   const p=e.target.closest('[data-pin]');if(p){const s=$('#pedido-pin');if(s){if(![...s.options].some(o=>o.value===p.dataset.pin))toast('Este pedido já tem alfinete. Clique nele no mapa.');else{s.value=p.dataset.pin;$('#mapa-entregas').scrollIntoView({behavior:'smooth',block:'center'});toast('Agora clique no mapa para fixar o alfinete.')}}}});
+
+
+// Pesquisa global: consulta módulos, pedidos, clientes e catálogo já carregados na sessão.
+function abrirPesquisa(){
+  if(!S.user)return;
+  const modal=$('#globalSearch');modal.hidden=false;const inp=$('#globalSearchInput');inp.value='';renderPesquisa('');inp.focus();
+}
+function fecharPesquisa(){$('#globalSearch').hidden=true}
+function renderPesquisa(q){
+  const el=$('#globalSearchResults'),term=(q||'').trim().toLocaleLowerCase('pt-BR');
+  if(!term){el.innerHTML='<p class="mut">Digite para pesquisar em seus dados carregados.</p>';return}
+  const hits=[];
+  S.orders.filter(o=>(`${o.codigo_pedido} ${o.cliente_nome} ${o.endereco_entrega||''}`).toLocaleLowerCase('pt-BR').includes(term)).slice(0,8).forEach(o=>hits.push({tab:'pedidos',icon:'📋',title:o.codigo_pedido+' · '+o.cliente_nome,sub:ST[o.status]+' · '+money(o.total)}));
+  (S.clientes||[]).filter(c=>(`${c.nome} ${c.telefone||''} ${c.documento||''}`).toLocaleLowerCase('pt-BR').includes(term)).slice(0,6).forEach(c=>hits.push({tab:'clientes',icon:'👤',title:c.nome,sub:c.telefone||'Cliente'}));
+  S.prods.filter(p=>(`${p.nome} ${p.codigo_barras||''} ${p.tipo||''}`).toLocaleLowerCase('pt-BR').includes(term)).slice(0,6).forEach(p=>hits.push({tab:'produtos',icon:'🍲',title:p.nome,sub:'Cardápio · '+money(p.preco_unitario)}));
+  TABS.filter(t=>can(t[0])&&t[1].toLocaleLowerCase('pt-BR').includes(term)).forEach(t=>hits.push({tab:t[0],icon:IC[t[0]]||'↗',title:t[1],sub:'Abrir módulo'}));
+  el.innerHTML=hits.length?hits.slice(0,15).map((h,i)=>`<button type="button" data-search-go="${h.tab}" data-search-index="${i}"><span aria-hidden="true">${h.icon}</span><span>${esc(h.title)}<small>${esc(h.sub)}</small></span></button>`).join(''):'<p class="mut">Nenhum resultado encontrado nos dados disponíveis.</p>';
+}
+$('#bBusca')?.addEventListener('click',abrirPesquisa);
+$('#bTema')?.addEventListener('click',()=>{
+  const dark=document.documentElement.dataset.theme!=='dark';
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  try{localStorage.setItem('cg-tema',dark?'dark':'light')}catch{}
+  $('#bTema').textContent=dark?'☀':'◐';
+  $('#bTema').setAttribute('aria-label',dark?'Ativar tema claro':'Ativar tema escuro');
+});
+$('#globalSearchInput')?.addEventListener('input',e=>renderPesquisa(e.target.value));
+$('#globalSearchResults')?.addEventListener('click',e=>{
+  const b=e.target.closest('[data-search-go]');if(!b)return;
+  const tab=b.dataset.searchGo;fecharPesquisa();run(go)(tab);
+});
+$('#globalSearchInput')?.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const b=$('#globalSearchResults [data-search-go]');if(b)b.click()}
+});
+$('#globalSearch')?.addEventListener('click',e=>{if(e.target.id==='globalSearch')fecharPesquisa()});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();abrirPesquisa()}
+  if(e.key==='Escape'&&!$('#globalSearch').hidden)fecharPesquisa();
+});
 
 start();
 </script>
