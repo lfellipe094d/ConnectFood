@@ -15,6 +15,13 @@ Produto independente da linha Connect, voltado a restaurantes, lanchonetes, caf�
 - Aplicação web responsiva e instalável (PWA), além da estrutura desktop/launcher.
 - Central e Gateway preservados para gestão de instâncias/empresas.
 
+## Versão 3.3 – modelo de interface do ConnectFit (substitua `servidor/index.html` e `servidor/sw.js`)
+
+- Cabeçalho, menu, tela de login e estilo seguem o `index.html` do ConnectFit, com as cores e os módulos do ConnectFood.
+- Corrige a tela em branco da 3.2 (o script parava antes de abrir o login).
+- Visão geral na ordem do ConnectFit, com um só gráfico de vendas.
+- Entregador: menu lateral aberto pelo botão de três traços.
+
 ## Versão 3 – garçom, caixa, itens por peso e novo Delivery (substitua `servidor/main.py`, `index.html` e `sw.js`)
 
 - **Perfil Garçom:** lança a conta da mesa e envia à cozinha (Mesas, Pedido, Cardápio, Calculadoras). Não dá desconto nem recebe pagamento.
