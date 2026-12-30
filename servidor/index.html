@@ -200,7 +200,7 @@ body.login-screen #panel form[data-f="login"] {
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <div class="app">
-<header class="banner"><span class="brand-mark" aria-hidden="true">C</span><h1>ConnectFood</h1><span class="esc">Pressione Esc para voltar ao Início</span><div class="head-actions"><button type="button" class="sec" id="bBusca" aria-label="Pesquisa global" title="Pesquisar (Ctrl+K)">⌕ <span>Pesquisar</span><kbd>Ctrl K</kbd></button><button type="button" class="sec" id="bTema" aria-label="Alternar tema" title="Alternar tema">◐</button></div></header>
+<header class="banner"><span class="brand-mark" aria-hidden="true">C</span><h1>ConnectFood</h1><span class="esc">Pressione Esc para voltar ao Início</span><div class="head-actions"><button type="button" class="sec" id="bBusca" aria-label="Pesquisa global" title="Pesquisar (Ctrl+K)">⌕ <span>Pesquisar</span><kbd>Ctrl K</kbd></button><button type="button" class="sec" id="bTema" aria-label="Alternar tema" title="Alternar tema">◐</button><button type="button" class="sec" id="bAlr" aria-label="Avisos" aria-haspopup="true" title="Avisos">♢<span class="bd" hidden></span></button></div></header>
 <nav id="nav" aria-label="Módulos do sistema"><div id="tabs" role="tablist" aria-label="Módulos"></div>
 <button id="bOut" data-act="logout" aria-keyshortcuts="Alt+Q" hidden><span class="ic" aria-hidden="true">🚪</span><span class="lb">Sair</span><span class="sc" aria-hidden="true">Alt+Q</span></button></nav>
 <div class="dica">Dica: use Alt+1, Alt+2… para trocar de módulo. Esc volta ao Início.</div>
@@ -733,7 +733,7 @@ mq.addEventListener('change',aplicaTema);
 function aplicaDock(m){const b=$('#bDock');document.documentElement.dataset.dock=m?'mini':'open';SETP('dock2',m?'mini':'open');b.setAttribute('aria-expanded',String(!m));b.title=(m?'Expandir':'Recolher')+' o menu (Ctrl+B)'}
 const dockToggle=()=>aplicaDock(document.documentElement.dataset.dock!=='mini');
 $('.banner').insertAdjacentHTML('afterbegin',`<div class="tools"><button id="bDock" type="button" aria-label="Recolher ou expandir o menu" aria-controls="nav">${SV(IS.dock)}</button></div>`);
-$('.banner').insertAdjacentHTML('beforeend',`<div class="tools"><button id="bBusca" type="button" aria-keyshortcuts="Control+K">${SV(IS.busca)}<span>Buscar ou ir para…</span><kbd>Ctrl K</kbd></button><button id="bAlr" type="button" aria-label="Avisos" aria-haspopup="true">${SV(IS.sino)}<span class="bd" hidden></span></button><button id="bTema" type="button"></button></div>`);
+
 $('#bDock').onclick=dockToggle;$('#bTema').onclick=()=>{SETP('tema',escuro()?'light':'dark');aplicaTema()};
 aplicaTema();aplicaDock(PREF('dock2','open')==='mini');
 (()=>{const t=$('#tabs'),h=document.documentElement,u=()=>{if(t.children.length)h.dataset.auth='1';else delete h.dataset.auth};new MutationObserver(u).observe(t,{childList:true});u()})();
@@ -932,13 +932,6 @@ function renderPesquisa(q){
   el.innerHTML=hits.length?hits.slice(0,15).map((h,i)=>`<button type="button" data-search-go="${h.tab}" data-search-index="${i}"><span aria-hidden="true">${h.icon}</span><span>${esc(h.title)}<small>${esc(h.sub)}</small></span></button>`).join(''):'<p class="mut">Nenhum resultado encontrado nos dados disponíveis.</p>';
 }
 $('#bBusca')?.addEventListener('click',abrirPesquisa);
-$('#bTema')?.addEventListener('click',()=>{
-  const dark=document.documentElement.dataset.theme!=='dark';
-  document.documentElement.dataset.theme=dark?'dark':'light';
-  try{localStorage.setItem('cg-tema',dark?'dark':'light')}catch{}
-  $('#bTema').textContent=dark?'☀':'◐';
-  $('#bTema').setAttribute('aria-label',dark?'Ativar tema claro':'Ativar tema escuro');
-});
 $('#globalSearchInput')?.addEventListener('input',e=>renderPesquisa(e.target.value));
 $('#globalSearchResults')?.addEventListener('click',e=>{
   const b=e.target.closest('[data-search-go]');if(!b)return;
