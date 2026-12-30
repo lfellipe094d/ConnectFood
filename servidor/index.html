@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2ece4">
-<script>try{var h=document.documentElement,t=localStorage.getItem("cg-tema");h.dataset.theme=(t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";h.dataset.dock=localStorage.getItem("cg-dock")==="closed"?"closed":"open"}catch(e){}</script>
+<script>try{var h=document.documentElement,t=localStorage.getItem("cg-tema");h.dataset.theme=(t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";h.dataset.dock=localStorage.getItem("cg-dock2")==="mini"?"mini":"open"}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>ConnectFood | Gestão de Restaurante</title>
@@ -90,16 +90,19 @@ body.bordo{font-size:18px}body.bordo button,body.bordo input,body.bordo select{m
 .sbar{order:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 14px;color:var(--mut);font-size:.76rem}.sbar b,#clk{display:none}.sbar button{min-height:28px;padding:0 10px;font-size:.76rem}
 @media(min-width:1024px) and (hover:hover){
  #bDock{display:inline-flex}#clk{display:inline}
- #nav{position:fixed;left:14px;top:66px;bottom:44px;width:60px;margin:0;padding:10px 7px;flex-direction:column;overflow:hidden auto;transition:width .24s cubic-bezier(.2,.8,.2,1),transform .28s,opacity .2s,visibility .28s;scrollbar-width:none}
- #nav:hover,#nav:focus-within{width:232px}
+ #nav{position:fixed;left:14px;top:66px;bottom:44px;width:232px;margin:0;padding:10px 8px;flex-direction:column;overflow:hidden auto;transition:width .24s cubic-bezier(.2,.8,.2,1),transform .28s,opacity .2s,visibility .28s;scrollbar-width:none}
  #nav::before{content:"";flex:0 0 auto;align-self:flex-start;width:30px;height:30px;margin:2px 5px 12px;background:var(--ac);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 50%,25% 25%,75% 75%,50% 50%);opacity:.9}
- html[data-dock=closed] #nav{transform:translateX(-130%);opacity:0;visibility:hidden}
- html:not([data-dock=closed]) main{padding-left:98px}
  #tabs{flex-direction:column;flex:1;overflow:visible;gap:3px;padding:0}
  #tabs button,#bOut{flex-direction:row;gap:12px;width:100%;min-height:42px;padding:0 11px;font-weight:600;overflow:hidden}
  #tabs button[aria-selected=true]{background:var(--acs);color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
- .ic{font-size:1.1rem;line-height:1;width:1.6rem;text-align:center;flex:0 0 1.6rem}.lb{flex:1;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;opacity:0;transition:opacity .15s}
- #nav:hover .lb,#nav:focus-within .lb{opacity:1}#toast{bottom:2.8rem}}
+ .ic{font-size:1.1rem;line-height:1;width:1.6rem;text-align:center;flex:0 0 1.6rem}.lb{flex:1;font-size:.9rem;display:flex;justify-content:space-between;align-items:center}
+ #tabs button,#bOut{position:relative}#toast{bottom:2.8rem}
+ html[data-auth] main{padding-left:278px;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}html[data-auth][data-dock=mini] main{padding-left:98px}
+ #tabs{gap:2px}#tabs button,#bOut{min-height:34px}#nav{scrollbar-width:thin}#nav::before{margin-bottom:6px}
+ html[data-dock=mini] #nav{width:60px;padding:10px 7px}html[data-dock=mini] #nav::before{align-self:center;margin:2px 0 12px}
+ html[data-dock=mini] #tabs button,html[data-dock=mini] #bOut{padding:0;justify-content:center}
+ html[data-dock=mini] .lb{position:absolute;top:2px;right:2px;flex:none;width:auto;font-size:0;pointer-events:none}}
+html:not([data-auth]) #nav,html:not([data-auth]) #bDock,html:not([data-auth]) #bAlr,html:not([data-auth]) #bBusca{display:none!important}
 @media(max-width:900px){.duo{grid-template-columns:1fr}}
 @media(max-width:640px){
  main{padding:6px 12px 14px}.card{padding:14px}input,select,button{font-size:16px;min-height:48px}.idg{grid-template-columns:1fr}#bBusca span,#bBusca kbd{display:none}#bBusca{min-width:38px}
@@ -189,7 +192,7 @@ async function refresh(){
 const IC={receber:'💳',relatorios:'📊',config:'⚙️',inicio:'🏠',venda:'🍽️',pedidos:'📋',sep:'👨‍🍳',clientes:'👤',produtos:'🍲',caixa:'💰',users:'👥'};
 function drawNav(){
   $('#tabs').innerHTML=TABS.filter(t=>can(t[0])).map(([id,l],i)=>{const n=BADGE[id]?BADGE[id]():0,on=id===S.tab;
-  return `<button role="tab" id="t-${id}" aria-selected="${on}" tabindex="${on?0:-1}" aria-controls="panel" aria-keyshortcuts="Alt+${i+1}" data-act="go" data-v="${id}"><span class="ic" aria-hidden="true">${IC[id]}</span><span class="lb">${l}${n?` <span class="bd">${n}<span class="sr"> em aberto</span></span>`:''}</span><span class="sc" aria-hidden="true">${i<9?'Alt+'+(i+1):'&nbsp;'}</span></button>`}).join('')}
+  return `<button role="tab" title="${l}" id="t-${id}" aria-selected="${on}" tabindex="${on?0:-1}" aria-controls="panel" aria-keyshortcuts="Alt+${i+1}" data-act="go" data-v="${id}"><span class="ic" aria-hidden="true">${IC[id]}</span><span class="lb">${l}${n?` <span class="bd">${n}<span class="sr"> em aberto</span></span>`:''}</span><span class="sc" aria-hidden="true">${i<9?'Alt+'+(i+1):'&nbsp;'}</span></button>`}).join('')}
 async function go(t,quiet){
   S.tab=t;if(t!=='bordo')stopSync();clearInterval(S.rt);S.rt=null;if(S.map){try{S.map.remove()}catch{}S.map=null}if(S.mapEntregas){try{S.mapEntregas.remove()}catch{}S.mapEntregas=null}await refresh();$('#panel').setAttribute('aria-labelledby','t-'+t);await VIEWS[t]();
   if(!quiet){const h=$('#panel h2');if(h){h.tabIndex=-1;h.focus()}}}
@@ -651,13 +654,14 @@ const IS={dock:'<rect x="2" y="3" width="16" height="14" rx="3"/><path d="M7.5 3
 function aplicaTema(){const d=escuro(),b=$('#bTema');document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#120d0a':'#f2ece4';
   b.innerHTML=SV(d?IS.sol:IS.lua);b.title=d?'Mudar para o tema claro':'Mudar para o tema escuro';b.setAttribute('aria-label',b.title)}
 mq.addEventListener('change',aplicaTema);
-function aplicaDock(f){const b=$('#bDock');document.documentElement.dataset.dock=f?'closed':'open';SETP('dock',f?'closed':'open');b.setAttribute('aria-expanded',String(!f));b.title=(f?'Mostrar':'Esconder')+' o menu (Ctrl+B)'}
-const dockToggle=()=>aplicaDock(document.documentElement.dataset.dock!=='closed');
-$('.banner').insertAdjacentHTML('afterbegin',`<div class="tools"><button id="bDock" type="button" aria-label="Esconder ou mostrar o menu" aria-controls="nav">${SV(IS.dock)}</button></div>`);
+function aplicaDock(m){const b=$('#bDock');document.documentElement.dataset.dock=m?'mini':'open';SETP('dock2',m?'mini':'open');b.setAttribute('aria-expanded',String(!m));b.title=(m?'Expandir':'Recolher')+' o menu (Ctrl+B)'}
+const dockToggle=()=>aplicaDock(document.documentElement.dataset.dock!=='mini');
+$('.banner').insertAdjacentHTML('afterbegin',`<div class="tools"><button id="bDock" type="button" aria-label="Recolher ou expandir o menu" aria-controls="nav">${SV(IS.dock)}</button></div>`);
 $('.banner').insertAdjacentHTML('beforeend',`<div class="tools"><button id="bBusca" type="button" aria-keyshortcuts="Control+K">${SV(IS.busca)}<span>Buscar ou ir para…</span><kbd>Ctrl K</kbd></button><button id="bAlr" type="button" aria-label="Avisos" aria-haspopup="true">${SV(IS.sino)}<span class="bd" hidden></span></button><button id="bTema" type="button"></button></div>`);
 $('#bDock').onclick=dockToggle;$('#bTema').onclick=()=>{SETP('tema',escuro()?'light':'dark');aplicaTema()};
-aplicaTema();aplicaDock(PREF('dock','open')==='closed');
-$('.dica').textContent='Ctrl+K busca. Ctrl+B esconde o menu. Alt+1, Alt+2… trocam de módulo. Esc volta ao Início.';
+aplicaTema();aplicaDock(PREF('dock2','open')==='mini');
+(()=>{const t=$('#tabs'),h=document.documentElement,u=()=>{if(t.children.length)h.dataset.auth='1';else delete h.dataset.auth};new MutationObserver(u).observe(t,{childList:true});u()})();
+$('.dica').textContent='Ctrl+K busca. Ctrl+B recolhe o menu. Alt+1, Alt+2… trocam de módulo. Esc volta ao Início.';
 addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='k'){e.preventDefault();$('#bBusca').click()}else if(k==='b'&&!e.shiftKey&&!e.altKey){e.preventDefault();dockToggle()}});
 /* avisos (sino) */
 function avisos(){if(!S.user)return[];const a=[],low=S.prods.filter(p=>p.tipo!=='SERVICO'&&p.estoque_minimo>0&&p.quantidade_atual-p.quantidade_reservada<=p.estoque_minimo),v=S.orders.filter(vencido).length,
@@ -680,7 +684,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alr')){e.stopIm
 /* busca rápida */
 function itensPal(){const t=[],f=async(tab,q)=>{S.flt='';await go(tab);const i=$('#panel [data-filtro]');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}))}};
   TABS.filter(x=>can(x[0])).forEach(([id,l])=>t.push({i:IC[id],t:l,s:'Módulo',f:()=>go(id)}));
-  t.push({i:'🌓',t:'Alternar tema claro / escuro',s:'Ação',f:()=>$('#bTema').click()},{i:'▯',t:'Esconder ou mostrar o menu',s:'Ctrl+B',f:dockToggle},{i:'⛶',t:'Tela cheia',s:'Ação',f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()},{i:'🖨️',t:'Imprimir esta tela',s:'Ação',f:()=>print()});
+  t.push({i:'🌓',t:'Alternar tema claro / escuro',s:'Ação',f:()=>$('#bTema').click()},{i:'▯',t:'Recolher ou expandir o menu',s:'Ctrl+B',f:dockToggle},{i:'⛶',t:'Tela cheia',s:'Ação',f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()},{i:'🖨️',t:'Imprimir esta tela',s:'Ação',f:()=>print()});
   if(can('pedidos'))S.orders.slice(0,200).forEach(o=>t.push({i:'📋',t:`${o.codigo_pedido} · ${o.cliente_nome}`,s:ST[o.status],f:()=>f('pedidos',o.codigo_pedido)}));
   S.prods.forEach(p=>t.push({i:'🏷️',t:p.nome,s:'Produto · '+money(p.preco_unitario),f:()=>f('produtos',p.nome)}));
   (S.clientes||[]).forEach(c=>t.push({i:'👤',t:c.nome,s:'Cliente',f:()=>can('clientes')&&f('clientes',c.nome)}));

@@ -79,3 +79,6 @@ Ainda precisam ser desenvolvidos e testados como módulos próprios antes de com
 - testes automatizados completos do fluxo gastronômico.
 
 **Não migre o banco de dados do ConnectGlass.** Crie uma base nova para o ConnectFood. O backend ainda conserva nomes internos de algumas entidades e rotas herdadas; isso não altera o nome apresentado ao usuário, mas é um ponto de refatoração antes de uma versão comercial.
+
+## Ajuste da barra lateral
+- **Barra lateral:** abre expandida, com todos os módulos, e o botão no topo (ou Ctrl+B) recolhe para só os ícones (passe o mouse para ver o nome; os avisos continuam visíveis). A escolha fica salva. A barra e os botões de busca/avisos **não aparecem na tela de login**. No celular e no tablet a barra continua embaixo.
