@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2ece4">
-<script>try{var h=document.documentElement,t=localStorage.getItem("cg-tema");h.dataset.theme=(t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";h.dataset.dock=localStorage.getItem("cg-dock2")==="closed"?"closed":"open"}catch(e){}</script>
+<script>try{var h=document.documentElement,t=localStorage.getItem("cg-tema");h.dataset.theme=(t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";h.dataset.dock=localStorage.getItem("cg-dock2")==="mini"?"mini":"open"}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>ConnectFood | Gestão de Restaurante</title>
@@ -90,17 +90,18 @@ body.bordo{font-size:18px}body.bordo button,body.bordo input,body.bordo select{m
 .sbar{order:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 14px;color:var(--mut);font-size:.76rem}.sbar b,#clk{display:none}.sbar button{min-height:28px;padding:0 10px;font-size:.76rem}
 @media(min-width:1024px) and (hover:hover){
  #bDock{display:inline-flex}#clk{display:inline}
- #nav{position:fixed;left:14px;top:66px;bottom:44px;width:60px;margin:0;padding:10px 7px;flex-direction:column;overflow:hidden auto;transition:width .24s cubic-bezier(.2,.8,.2,1),transform .28s,opacity .2s,visibility .28s;scrollbar-width:none}
- #nav:hover,#nav:focus-within{width:232px}
+ #nav{position:fixed;left:14px;top:66px;bottom:44px;width:232px;margin:0;padding:10px 8px;flex-direction:column;overflow:hidden auto;transition:width .24s cubic-bezier(.2,.8,.2,1),transform .28s,opacity .2s,visibility .28s;scrollbar-width:none}
  #nav::before{content:"";flex:0 0 auto;align-self:flex-start;width:30px;height:30px;margin:2px 5px 12px;background:var(--ac);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 50%,25% 25%,75% 75%,50% 50%);opacity:.9}
- html[data-dock=closed] #nav{transform:translateX(-130%);opacity:0;visibility:hidden}
- html:not([data-dock=closed]) main{padding-left:98px;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}
- #tabs{flex-direction:column;flex:1;overflow:visible;gap:2px;padding:0}
- #tabs button,#bOut{flex-direction:row;gap:12px;width:100%;min-height:34px;padding:0 11px;font-weight:600;overflow:hidden}
+ #tabs{flex-direction:column;flex:1;overflow:visible;gap:3px;padding:0}
+ #tabs button,#bOut{flex-direction:row;gap:12px;width:100%;min-height:42px;padding:0 11px;font-weight:600;overflow:hidden}
  #tabs button[aria-selected=true]{background:var(--acs);color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
- .ic{font-size:1.1rem;line-height:1;width:1.6rem;text-align:center;flex:0 0 1.6rem}.lb{flex:1;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;opacity:0;transition:opacity .15s}
- #nav:hover .lb,#nav:focus-within .lb{opacity:1}#toast{bottom:2.8rem}}
- html:not([data-dock=closed]) main{padding-left:98px}
+ .ic{font-size:1.1rem;line-height:1;width:1.6rem;text-align:center;flex:0 0 1.6rem}.lb{flex:1;font-size:.9rem;display:flex;justify-content:space-between;align-items:center}
+ #tabs button,#bOut{position:relative}#toast{bottom:2.8rem}
+ html[data-auth] main{padding-left:278px;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}html[data-auth][data-dock=mini] main{padding-left:98px}
+ #tabs{gap:2px}#tabs button,#bOut{min-height:34px}#nav{scrollbar-width:thin}#nav::before{margin-bottom:6px}
+ html[data-dock=mini] #nav{width:60px;padding:10px 7px}html[data-dock=mini] #nav::before{align-self:center;margin:2px 0 12px}
+ html[data-dock=mini] #tabs button,html[data-dock=mini] #bOut{padding:0;justify-content:center}
+ html[data-dock=mini] .lb{position:absolute;top:2px;right:2px;flex:none;width:auto;font-size:0;pointer-events:none}}
 html:not([data-auth]) #nav,html:not([data-auth]) #bDock,html:not([data-auth]) #bAlr,html:not([data-auth]) #bBusca{display:none!important}
 @media(max-width:900px){.duo{grid-template-columns:1fr}}
 @media(max-width:640px){
@@ -185,14 +186,13 @@ body.login-screen #panel form[data-f="login"] {
 .dashboard-day .column{width:min(100%,42px);min-height:4px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac) 45%,var(--acs)));box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 16%,transparent)}
 .dashboard-day b{font-size:.68rem;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .dashboard-day small{font-size:.7rem;color:var(--mut)}
-/* Pesquisa única: mesma interação do ConnectFit, com as cores do ConnectFood. */
-#pal{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;align-items:flex-start;padding:12vh 12px 20px;background:rgba(8,12,14,.58);backdrop-filter:blur(5px)}
-#pal>div{width:min(620px,100%);max-height:70vh;overflow:hidden;background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:0 30px 90px #0005}
-#pal input{width:100%;min-height:54px;padding:10px 14px;font-size:1.05rem;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:transparent}
-#pal ul{list-style:none;margin:0;padding:6px;max-height:52vh;overflow:auto}
-#pal li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer}
-#pal li small{margin-left:auto;color:var(--mut);white-space:nowrap}
-#pal li.on,#pal li:hover{background:var(--acs);color:var(--ac)}
+#globalSearch{position:fixed;inset:0;z-index:100;background:rgba(8,12,14,.58);backdrop-filter:blur(5px);display:flex;justify-content:center;align-items:flex-start;padding:12vh 14px 20px}
+#globalSearch .search-box{width:min(620px,100%);max-height:70vh;overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:0 30px 90px #0005;padding:12px}
+#globalSearch input{width:100%;min-height:54px;font-size:1.05rem;border:0;border-bottom:1px solid var(--ln);border-radius:10px;background:transparent}
+#globalSearch .search-results{padding:8px 0;display:grid;gap:4px}
+#globalSearch [data-search-go]{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;box-shadow:none;padding:12px;border-radius:10px}
+#globalSearch [data-search-go]:hover{background:var(--acs);color:var(--ac);transform:none}
+#globalSearch small{display:block;color:var(--mut);font-weight:500}
 @media(max-width:700px){.banner{padding:9px 12px}.head-actions{gap:5px}#bBusca{min-width:40px;width:40px;padding:0;justify-content:center}#bBusca span,#bBusca kbd{display:none}main{padding:12px 12px 20px}.dashboard-chart{gap:4px}.dashboard-day b{font-size:.58rem}}
 
 </style>
@@ -208,6 +208,7 @@ body.login-screen #panel form[data-f="login"] {
 <footer class="sbar"><span id="who">Não conectado</span><b>ConnectFood · Gestão de Restaurante</b><span><button id="bSom" data-act="som" hidden></button> <button id="bSenha" data-act="minhasenha" hidden>Minha senha</button> <button id="bInst" hidden>Instalar app</button> <span id="clk" aria-hidden="true"></span></span></footer>
 </div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="globalSearch" hidden role="dialog" aria-modal="true" aria-label="Pesquisa global"><div class="search-box"><input id="globalSearchInput" type="search" placeholder="Buscar pedidos, clientes, produtos ou módulos..." autocomplete="off"><div class="search-results" id="globalSearchResults"><p class="mut">Digite para pesquisar em seus dados carregados.</p></div><div class="mut" style="font-size:.75rem;padding:4px 10px">Esc para fechar · Enter para abrir o primeiro resultado</div></div></div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -726,23 +727,18 @@ const PREF=(k,d)=>{try{return localStorage.getItem('cg-'+k)||d}catch{return d}},
 const mq=matchMedia('(prefers-color-scheme:dark)'),escuro=()=>{const t=PREF('tema','');return t?t==='dark':mq.matches};
 const SV=d=>`<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IS={dock:'<rect x="2" y="3" width="16" height="14" rx="3"/><path d="M7.5 3v14"/>',sol:'<circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/>',lua:'<path d="M16.5 11.5A7 7 0 118.5 3.5a5.5 5.5 0 008 8z"/>',busca:'<circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/>',sino:'<path d="M5 8a5 5 0 0110 0c0 4 1.5 5 1.5 5h-13S5 12 5 8zM8.5 16.5a1.6 1.6 0 003 0"/>'};
-function aplicaTema(){
-  const d=escuro(),b=$('#bTema'),meta=document.querySelector('meta[name="theme-color"]');
-  document.documentElement.dataset.theme=d?'dark':'light';
-  if(meta)meta.content=d?'#120d0a':'#f2ece4';
-  if(b){b.innerHTML=SV(d?IS.sol:IS.lua);b.title=d?'Mudar para o tema claro':'Mudar para o tema escuro';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d))}
-}
-// A preferência manual tem prioridade sobre mudanças do tema do sistema.
-mq.addEventListener('change',()=>{if(!PREF('tema',''))aplicaTema()});
-function aplicaDock(f){const b=$('#bDock');document.documentElement.dataset.dock=f?'closed':'open';SETP('dock2',f?'closed':'open');b.setAttribute('aria-expanded',String(!f));b.setAttribute('aria-label',f?'Mostrar barra lateral':'Ocultar barra lateral');b.title=(f?'Mostrar':'Esconder')+' o menu (Ctrl+B)'}
-const dockToggle=()=>aplicaDock(document.documentElement.dataset.dock!=='closed');
+function aplicaTema(){const d=escuro(),b=$('#bTema');document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#120d0a':'#f2ece4';
+  b.innerHTML=SV(d?IS.sol:IS.lua);b.title=d?'Mudar para o tema claro':'Mudar para o tema escuro';b.setAttribute('aria-label',b.title)}
+mq.addEventListener('change',aplicaTema);
+function aplicaDock(m){const b=$('#bDock');document.documentElement.dataset.dock=m?'mini':'open';SETP('dock2',m?'mini':'open');b.setAttribute('aria-expanded',String(!m));b.title=(m?'Expandir':'Recolher')+' o menu (Ctrl+B)'}
+const dockToggle=()=>aplicaDock(document.documentElement.dataset.dock!=='mini');
 $('.banner').insertAdjacentHTML('afterbegin',`<div class="tools"><button id="bDock" type="button" aria-label="Recolher ou expandir o menu" aria-controls="nav">${SV(IS.dock)}</button></div>`);
 
-$('#bDock').onclick=dockToggle;$('#bTema').onclick=()=>{const proximo=document.documentElement.dataset.theme==='dark'?'light':'dark';SETP('tema',proximo);aplicaTema()};
-aplicaTema();aplicaDock(PREF('dock2','open')==='closed');
+$('#bDock').onclick=dockToggle;$('#bTema').onclick=()=>{SETP('tema',escuro()?'light':'dark');aplicaTema()};
+aplicaTema();aplicaDock(PREF('dock2','open')==='mini');
 (()=>{const t=$('#tabs'),h=document.documentElement,u=()=>{if(t.children.length)h.dataset.auth='1';else delete h.dataset.auth};new MutationObserver(u).observe(t,{childList:true});u()})();
-$('.dica').textContent='Ctrl+K busca. Ctrl+B oculta ou mostra a barra lateral. Alt+1, Alt+2… trocam de módulo. Esc volta ao Início.';
-addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='k'){e.preventDefault();if(!$('#pal'))$('#bBusca').click()}else if(k==='b'&&!e.shiftKey&&!e.altKey){e.preventDefault();dockToggle()}});
+$('.dica').textContent='Ctrl+K busca. Ctrl+B recolhe o menu. Alt+1, Alt+2… trocam de módulo. Esc volta ao Início.';
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='k'){e.preventDefault();$('#bBusca').click()}else if(k==='b'&&!e.shiftKey&&!e.altKey){e.preventDefault();dockToggle()}});
 /* avisos (sino) */
 function avisos(){if(!S.user)return[];const a=[],low=S.prods.filter(p=>p.tipo!=='SERVICO'&&p.estoque_minimo>0&&p.quantidade_atual-p.quantidade_reservada<=p.estoque_minimo),v=S.orders.filter(vencido).length,
   at=S.orders.filter(o=>o.status==='PENDENTE_SEPARACAO'&&Math.round((Date.now()-new Date(o.criado_em))/6e4)>20).length,lg=BADGE.log();
@@ -761,34 +757,24 @@ $('#bAlr').onclick=e=>{e.stopPropagation();if($('#alr'))return fechaAlr();const 
   document.body.insertAdjacentHTML('beforeend',`<div id="alr" role="dialog" aria-label="Avisos">${a.length?a.map(x=>`<button data-go="${x[3]}"><span aria-hidden="true">${x[0]}</span><span>${esc(x[1])}<small>${esc(x[2])}</small></span></button>`).join(''):'<p>Nenhum aviso. Tudo em dia ✔</p>'}</div>`)};
 document.addEventListener('click',e=>{const g=e.target.closest('#alr [data-go]');if(g){fechaAlr();run(go)(g.dataset.go)}else if(!e.target.closest('#alr'))fechaAlr()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alr')){e.stopImmediatePropagation();fechaAlr()}},true);
-/* Busca rápida — pesquisa única, com navegação por módulos e dados carregados. */
-const normalizaBusca=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-function itensPal(){
-  const t=[],f=async(tab,q)=>{S.flt='';await go(tab);const i=$('#panel [data-filtro]');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}))}};
-  TABS.filter(x=>can(x[0])).forEach(([id,l])=>t.push({i:IC[id]||'▣',t:l,s:'Módulo',f:()=>go(id)}));
-  t.push({i:'🌓',t:'Alternar tema claro / escuro',s:'Ação',f:()=>$('#bTema').click()});
-  t.push({i:'▯',t:'Recolher ou expandir o menu',s:'Ctrl+B',f:dockToggle});
-  if(can('pedidos'))S.orders.slice(0,300).forEach(o=>t.push({i:'📋',t:`${o.codigo_pedido||'#'+o.id} · ${o.cliente_nome||'Cliente'}`,s:`Pedido · ${ST[o.status]||o.status||''}`,f:()=>f('pedidos',o.codigo_pedido||String(o.id))}));
-  if(can('produtos'))S.prods.forEach(p=>t.push({i:'🏷️',t:p.nome||`Produto ${p.id}`,s:`Produto · ${money(p.preco_unitario||0)}`,f:()=>f('produtos',p.nome||String(p.id))}));
-  if(can('clientes'))(S.clientes||[]).forEach(c=>t.push({i:'👤',t:c.nome||'Cliente',s:['Cliente',c.telefone,c.bairro].filter(Boolean).join(' · '),f:()=>f('clientes',c.nome||'')}));
-  if(S.user)t.push({i:'🚪',t:'Sair',s:'Alt+Q',f:logout});
-  return t;
-}
-async function abrePal(){
-  if(!S.token||!S.user||$('#pal'))return;
-  if(can('clientes')&&!Array.isArray(S.clientes))await loadCli();
-  const todos=itensPal();let sel=0,lst=todos;
-  document.body.insertAdjacentHTML('beforeend',`<div id="pal" role="dialog" aria-modal="true" aria-label="Busca rápida"><div><input id="palq" placeholder="Buscar módulo, pedido, produto ou cliente…" autocomplete="off" aria-label="Busca rápida"><ul id="pall" role="listbox"></ul></div></div>`);
+/* busca rápida */
+function itensPal(){const t=[],f=async(tab,q)=>{S.flt='';await go(tab);const i=$('#panel [data-filtro]');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}))}};
+  TABS.filter(x=>can(x[0])).forEach(([id,l])=>t.push({i:IC[id],t:l,s:'Módulo',f:()=>go(id)}));
+  t.push({i:'🌓',t:'Alternar tema claro / escuro',s:'Ação',f:()=>$('#bTema').click()},{i:'▯',t:'Recolher ou expandir o menu',s:'Ctrl+B',f:dockToggle},{i:'⛶',t:'Tela cheia',s:'Ação',f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()},{i:'🖨️',t:'Imprimir esta tela',s:'Ação',f:()=>print()});
+  if(can('pedidos'))S.orders.slice(0,200).forEach(o=>t.push({i:'📋',t:`${o.codigo_pedido} · ${o.cliente_nome}`,s:ST[o.status],f:()=>f('pedidos',o.codigo_pedido)}));
+  S.prods.forEach(p=>t.push({i:'🏷️',t:p.nome,s:'Produto · '+money(p.preco_unitario),f:()=>f('produtos',p.nome)}));
+  (S.clientes||[]).forEach(c=>t.push({i:'👤',t:c.nome,s:'Cliente',f:()=>can('clientes')&&f('clientes',c.nome)}));
+  if(S.user)t.push({i:'🚪',t:'Sair',s:'Alt+Q',f:logout});return t}
+function abrePal(){if(!S.token||$('#pal'))return;const todos=itensPal();let sel=0,lst=todos;
+  document.body.insertAdjacentHTML('beforeend',`<div id="pal" role="dialog" aria-modal="true" aria-label="Busca rápida"><div><input id="palq" placeholder="Módulo, pedido, produto, cliente ou ação…" autocomplete="off" aria-label="Busca rápida"><ul id="pall" role="listbox"></ul></div></div>`);
   const fecha=()=>{$('#pal')?.remove();document.removeEventListener('keydown',tk,true)},
-  des=()=>{$('#pall').innerHTML=lst.slice(0,40).map((x,k)=>`<li role="option" aria-selected="${k===sel?'true':'false'}" class="${k===sel?'on':''}" data-k="${k}"><span aria-hidden="true">${x.i}</span><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('')||'<li class="mut">Nada encontrado.</li>';$('#pall .on')?.scrollIntoView({block:'nearest'})},
+  des=()=>{$('#pall').innerHTML=lst.slice(0,40).map((x,k)=>`<li role="option" class="${k===sel?'on':''}" data-k="${k}"><span aria-hidden="true">${x.i}</span><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('')||'<li class="mut">Nada encontrado.</li>';$('#pall .on')?.scrollIntoView({block:'nearest'})},
   usa=k=>{const x=lst[k];if(x){fecha();run(x.f)()}},
-  tk=e=>{if(!$('#pal'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fecha()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(lst.length)sel=Math.max(0,Math.min(Math.min(lst.length,40)-1,sel+(e.key==='ArrowDown'?1:-1)));des()}else if(e.key==='Enter'){e.preventDefault();usa(sel)}};
+  tk=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fecha()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(Math.min(lst.length,40)-1,sel+(e.key==='ArrowDown'?1:-1)));des()}else if(e.key==='Enter'){e.preventDefault();usa(sel)}};
   document.addEventListener('keydown',tk,true);des();$('#palq').focus();
-  $('#palq').addEventListener('input',e=>{const q=normalizaBusca(e.target.value);lst=q?todos.filter(x=>normalizaBusca(x.t+' '+x.s).includes(q)):todos;sel=0;des()});
-  $('#pall').addEventListener('click',e=>{const li=e.target.closest('li[data-k]');if(li)usa(+li.dataset.k)});
-  $('#pal').addEventListener('mousedown',e=>{if(e.target.id==='pal')fecha()});
-}
-$('#bBusca').addEventListener('click',()=>run(abrePal)());
+  $('#palq').oninput=e=>{const q=e.target.value.toLowerCase().trim();lst=q?todos.filter(x=>(x.t+' '+x.s).toLowerCase().includes(q)):todos;sel=0;des()};
+  $('#pall').onclick=e=>{const li=e.target.closest('li[data-k]');if(li)usa(+li.dataset.k)};$('#pal').onmousedown=e=>{if(e.target.id==='pal')fecha()}}
+$('#bBusca').onclick=()=>{if(S.token&&!S.clientes)loadCli().then(abrePal);else abrePal()};
 /* Início: saudação, vendas dos últimos 7 dias e bloco de notas */
 const _ini=VIEWS.inicio;VIEWS.inicio=async function(){await _ini();const h=$('#panel h2');if(!h||!S.user)return;
   const hr=new Date().getHours(),sd=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite',ab=S.orders.filter(o=>!['CONCLUIDO','ORCAMENTO'].includes(o.status)).length,
@@ -929,7 +915,36 @@ document.addEventListener('click',e=>{if(e.target.id==='rastFit')rastEnquadra();
   const p=e.target.closest('[data-pin]');if(p){const s=$('#pedido-pin');if(s){if(![...s.options].some(o=>o.value===p.dataset.pin))toast('Este pedido já tem alfinete. Clique nele no mapa.');else{s.value=p.dataset.pin;$('#mapa-entregas').scrollIntoView({behavior:'smooth',block:'center'});toast('Agora clique no mapa para fixar o alfinete.')}}}});
 
 
-// O botão de pesquisa já está vinculado à função única abrePal().
+// Pesquisa global: consulta módulos, pedidos, clientes e catálogo já carregados na sessão.
+function abrirPesquisa(){
+  if(!S.user)return;
+  const modal=$('#globalSearch');modal.hidden=false;const inp=$('#globalSearchInput');inp.value='';renderPesquisa('');inp.focus();
+}
+function fecharPesquisa(){$('#globalSearch').hidden=true}
+function renderPesquisa(q){
+  const el=$('#globalSearchResults'),term=(q||'').trim().toLocaleLowerCase('pt-BR');
+  if(!term){el.innerHTML='<p class="mut">Digite para pesquisar em seus dados carregados.</p>';return}
+  const hits=[];
+  S.orders.filter(o=>(`${o.codigo_pedido} ${o.cliente_nome} ${o.endereco_entrega||''}`).toLocaleLowerCase('pt-BR').includes(term)).slice(0,8).forEach(o=>hits.push({tab:'pedidos',icon:'📋',title:o.codigo_pedido+' · '+o.cliente_nome,sub:ST[o.status]+' · '+money(o.total)}));
+  (S.clientes||[]).filter(c=>(`${c.nome} ${c.telefone||''} ${c.documento||''}`).toLocaleLowerCase('pt-BR').includes(term)).slice(0,6).forEach(c=>hits.push({tab:'clientes',icon:'👤',title:c.nome,sub:c.telefone||'Cliente'}));
+  S.prods.filter(p=>(`${p.nome} ${p.codigo_barras||''} ${p.tipo||''}`).toLocaleLowerCase('pt-BR').includes(term)).slice(0,6).forEach(p=>hits.push({tab:'produtos',icon:'🍲',title:p.nome,sub:'Cardápio · '+money(p.preco_unitario)}));
+  TABS.filter(t=>can(t[0])&&t[1].toLocaleLowerCase('pt-BR').includes(term)).forEach(t=>hits.push({tab:t[0],icon:IC[t[0]]||'↗',title:t[1],sub:'Abrir módulo'}));
+  el.innerHTML=hits.length?hits.slice(0,15).map((h,i)=>`<button type="button" data-search-go="${h.tab}" data-search-index="${i}"><span aria-hidden="true">${h.icon}</span><span>${esc(h.title)}<small>${esc(h.sub)}</small></span></button>`).join(''):'<p class="mut">Nenhum resultado encontrado nos dados disponíveis.</p>';
+}
+$('#bBusca')?.addEventListener('click',abrirPesquisa);
+$('#globalSearchInput')?.addEventListener('input',e=>renderPesquisa(e.target.value));
+$('#globalSearchResults')?.addEventListener('click',e=>{
+  const b=e.target.closest('[data-search-go]');if(!b)return;
+  const tab=b.dataset.searchGo;fecharPesquisa();run(go)(tab);
+});
+$('#globalSearchInput')?.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const b=$('#globalSearchResults [data-search-go]');if(b)b.click()}
+});
+$('#globalSearch')?.addEventListener('click',e=>{if(e.target.id==='globalSearch')fecharPesquisa()});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();abrirPesquisa()}
+  if(e.key==='Escape'&&!$('#globalSearch').hidden)fecharPesquisa();
+});
 
 start();
 </script>
