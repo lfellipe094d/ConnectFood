@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2ece4">
-<script>try{var h=document.documentElement,t=localStorage.getItem("cg-tema");h.dataset.theme=(t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";h.dataset.dock=localStorage.getItem("cg-dock2")==="mini"?"mini":"open"}catch(e){}</script>
+<script>try{var h=document.documentElement,t=localStorage.getItem("cg-tema");h.dataset.theme=(t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";h.dataset.dock=localStorage.getItem("cg-dock2")==="closed"?"closed":"open"}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>ConnectFood | Gestão de Restaurante</title>
@@ -90,18 +90,17 @@ body.bordo{font-size:18px}body.bordo button,body.bordo input,body.bordo select{m
 .sbar{order:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 14px;color:var(--mut);font-size:.76rem}.sbar b,#clk{display:none}.sbar button{min-height:28px;padding:0 10px;font-size:.76rem}
 @media(min-width:1024px) and (hover:hover){
  #bDock{display:inline-flex}#clk{display:inline}
- #nav{position:fixed;left:14px;top:66px;bottom:44px;width:232px;margin:0;padding:10px 8px;flex-direction:column;overflow:hidden auto;transition:width .24s cubic-bezier(.2,.8,.2,1),transform .28s,opacity .2s,visibility .28s;scrollbar-width:none}
+ #nav{position:fixed;left:14px;top:66px;bottom:44px;width:60px;margin:0;padding:10px 7px;flex-direction:column;overflow:hidden auto;transition:width .24s cubic-bezier(.2,.8,.2,1),transform .28s,opacity .2s,visibility .28s;scrollbar-width:none}
+ #nav:hover,#nav:focus-within{width:232px}
  #nav::before{content:"";flex:0 0 auto;align-self:flex-start;width:30px;height:30px;margin:2px 5px 12px;background:var(--ac);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 50%,25% 25%,75% 75%,50% 50%);opacity:.9}
- #tabs{flex-direction:column;flex:1;overflow:visible;gap:3px;padding:0}
- #tabs button,#bOut{flex-direction:row;gap:12px;width:100%;min-height:42px;padding:0 11px;font-weight:600;overflow:hidden}
+ html[data-dock=closed] #nav{transform:translateX(-130%);opacity:0;visibility:hidden}
+ html:not([data-dock=closed]) main{padding-left:98px;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}
+ #tabs{flex-direction:column;flex:1;overflow:visible;gap:2px;padding:0}
+ #tabs button,#bOut{flex-direction:row;gap:12px;width:100%;min-height:34px;padding:0 11px;font-weight:600;overflow:hidden}
  #tabs button[aria-selected=true]{background:var(--acs);color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
- .ic{font-size:1.1rem;line-height:1;width:1.6rem;text-align:center;flex:0 0 1.6rem}.lb{flex:1;font-size:.9rem;display:flex;justify-content:space-between;align-items:center}
- #tabs button,#bOut{position:relative}#toast{bottom:2.8rem}
- html[data-auth] main{padding-left:278px;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}html[data-auth][data-dock=mini] main{padding-left:98px}
- #tabs{gap:2px}#tabs button,#bOut{min-height:34px}#nav{scrollbar-width:thin}#nav::before{margin-bottom:6px}
- html[data-dock=mini] #nav{width:60px;padding:10px 7px}html[data-dock=mini] #nav::before{align-self:center;margin:2px 0 12px}
- html[data-dock=mini] #tabs button,html[data-dock=mini] #bOut{padding:0;justify-content:center}
- html[data-dock=mini] .lb{position:absolute;top:2px;right:2px;flex:none;width:auto;font-size:0;pointer-events:none}}
+ .ic{font-size:1.1rem;line-height:1;width:1.6rem;text-align:center;flex:0 0 1.6rem}.lb{flex:1;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;opacity:0;transition:opacity .15s}
+ #nav:hover .lb,#nav:focus-within .lb{opacity:1}#toast{bottom:2.8rem}}
+ html:not([data-dock=closed]) main{padding-left:98px}
 html:not([data-auth]) #nav,html:not([data-auth]) #bDock,html:not([data-auth]) #bAlr,html:not([data-auth]) #bBusca{display:none!important}
 @media(max-width:900px){.duo{grid-template-columns:1fr}}
 @media(max-width:640px){
@@ -735,14 +734,14 @@ function aplicaTema(){
 }
 // A preferência manual tem prioridade sobre mudanças do tema do sistema.
 mq.addEventListener('change',()=>{if(!PREF('tema',''))aplicaTema()});
-function aplicaDock(m){const b=$('#bDock');document.documentElement.dataset.dock=m?'mini':'open';SETP('dock2',m?'mini':'open');b.setAttribute('aria-expanded',String(!m));b.title=(m?'Expandir':'Recolher')+' o menu (Ctrl+B)'}
-const dockToggle=()=>aplicaDock(document.documentElement.dataset.dock!=='mini');
+function aplicaDock(f){const b=$('#bDock');document.documentElement.dataset.dock=f?'closed':'open';SETP('dock2',f?'closed':'open');b.setAttribute('aria-expanded',String(!f));b.setAttribute('aria-label',f?'Mostrar barra lateral':'Ocultar barra lateral');b.title=(f?'Mostrar':'Esconder')+' o menu (Ctrl+B)'}
+const dockToggle=()=>aplicaDock(document.documentElement.dataset.dock!=='closed');
 $('.banner').insertAdjacentHTML('afterbegin',`<div class="tools"><button id="bDock" type="button" aria-label="Recolher ou expandir o menu" aria-controls="nav">${SV(IS.dock)}</button></div>`);
 
 $('#bDock').onclick=dockToggle;$('#bTema').onclick=()=>{const proximo=document.documentElement.dataset.theme==='dark'?'light':'dark';SETP('tema',proximo);aplicaTema()};
-aplicaTema();aplicaDock(PREF('dock2','open')==='mini');
+aplicaTema();aplicaDock(PREF('dock2','open')==='closed');
 (()=>{const t=$('#tabs'),h=document.documentElement,u=()=>{if(t.children.length)h.dataset.auth='1';else delete h.dataset.auth};new MutationObserver(u).observe(t,{childList:true});u()})();
-$('.dica').textContent='Ctrl+K busca. Ctrl+B recolhe o menu. Alt+1, Alt+2… trocam de módulo. Esc volta ao Início.';
+$('.dica').textContent='Ctrl+K busca. Ctrl+B oculta ou mostra a barra lateral. Alt+1, Alt+2… trocam de módulo. Esc volta ao Início.';
 addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='k'){e.preventDefault();if(!$('#pal'))$('#bBusca').click()}else if(k==='b'&&!e.shiftKey&&!e.altKey){e.preventDefault();dockToggle()}});
 /* avisos (sino) */
 function avisos(){if(!S.user)return[];const a=[],low=S.prods.filter(p=>p.tipo!=='SERVICO'&&p.estoque_minimo>0&&p.quantidade_atual-p.quantidade_reservada<=p.estoque_minimo),v=S.orders.filter(vencido).length,
