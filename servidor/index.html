@@ -761,23 +761,34 @@ $('#bAlr').onclick=e=>{e.stopPropagation();if($('#alr'))return fechaAlr();const 
   document.body.insertAdjacentHTML('beforeend',`<div id="alr" role="dialog" aria-label="Avisos">${a.length?a.map(x=>`<button data-go="${x[3]}"><span aria-hidden="true">${x[0]}</span><span>${esc(x[1])}<small>${esc(x[2])}</small></span></button>`).join(''):'<p>Nenhum aviso. Tudo em dia ✔</p>'}</div>`)};
 document.addEventListener('click',e=>{const g=e.target.closest('#alr [data-go]');if(g){fechaAlr();run(go)(g.dataset.go)}else if(!e.target.closest('#alr'))fechaAlr()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alr')){e.stopImmediatePropagation();fechaAlr()}},true);
-/* busca rápida */
-function itensPal(){const t=[],f=async(tab,q)=>{S.flt='';await go(tab);const i=$('#panel [data-filtro]');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}))}};
-  TABS.filter(x=>can(x[0])).forEach(([id,l])=>t.push({i:IC[id],t:l,s:'Módulo',f:()=>go(id)}));
-  t.push({i:'🌓',t:'Alternar tema claro / escuro',s:'Ação',f:()=>$('#bTema').click()},{i:'▯',t:'Recolher ou expandir o menu',s:'Ctrl+B',f:dockToggle},{i:'⛶',t:'Tela cheia',s:'Ação',f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()},{i:'🖨️',t:'Imprimir esta tela',s:'Ação',f:()=>print()});
-  if(can('pedidos'))S.orders.slice(0,200).forEach(o=>t.push({i:'📋',t:`${o.codigo_pedido} · ${o.cliente_nome}`,s:ST[o.status],f:()=>f('pedidos',o.codigo_pedido)}));
-  S.prods.forEach(p=>t.push({i:'🏷️',t:p.nome,s:'Produto · '+money(p.preco_unitario),f:()=>f('produtos',p.nome)}));
-  (S.clientes||[]).forEach(c=>t.push({i:'👤',t:c.nome,s:'Cliente',f:()=>can('clientes')&&f('clientes',c.nome)}));
-  if(S.user)t.push({i:'🚪',t:'Sair',s:'Alt+Q',f:logout});return t}
-function abrePal(){if(!S.token||$('#pal'))return;const todos=itensPal();let sel=0,lst=todos;
-  document.body.insertAdjacentHTML('beforeend',`<div id="pal" role="dialog" aria-modal="true" aria-label="Busca rápida"><div><input id="palq" placeholder="Módulo, pedido, produto, cliente ou ação…" autocomplete="off" aria-label="Busca rápida"><ul id="pall" role="listbox"></ul></div></div>`);
+/* Busca rápida — pesquisa única, com navegação por módulos e dados carregados. */
+const normalizaBusca=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function itensPal(){
+  const t=[],f=async(tab,q)=>{S.flt='';await go(tab);const i=$('#panel [data-filtro]');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}))}};
+  TABS.filter(x=>can(x[0])).forEach(([id,l])=>t.push({i:IC[id]||'▣',t:l,s:'Módulo',f:()=>go(id)}));
+  t.push({i:'🌓',t:'Alternar tema claro / escuro',s:'Ação',f:()=>$('#bTema').click()});
+  t.push({i:'▯',t:'Recolher ou expandir o menu',s:'Ctrl+B',f:dockToggle});
+  if(can('pedidos'))S.orders.slice(0,300).forEach(o=>t.push({i:'📋',t:`${o.codigo_pedido||'#'+o.id} · ${o.cliente_nome||'Cliente'}`,s:`Pedido · ${ST[o.status]||o.status||''}`,f:()=>f('pedidos',o.codigo_pedido||String(o.id))}));
+  if(can('produtos'))S.prods.forEach(p=>t.push({i:'🏷️',t:p.nome||`Produto ${p.id}`,s:`Produto · ${money(p.preco_unitario||0)}`,f:()=>f('produtos',p.nome||String(p.id))}));
+  if(can('clientes'))(S.clientes||[]).forEach(c=>t.push({i:'👤',t:c.nome||'Cliente',s:['Cliente',c.telefone,c.bairro].filter(Boolean).join(' · '),f:()=>f('clientes',c.nome||'')}));
+  if(S.user)t.push({i:'🚪',t:'Sair',s:'Alt+Q',f:logout});
+  return t;
+}
+async function abrePal(){
+  if(!S.token||!S.user||$('#pal'))return;
+  if(can('clientes')&&!Array.isArray(S.clientes))await loadCli();
+  const todos=itensPal();let sel=0,lst=todos;
+  document.body.insertAdjacentHTML('beforeend',`<div id="pal" role="dialog" aria-modal="true" aria-label="Busca rápida"><div><input id="palq" placeholder="Buscar módulo, pedido, produto ou cliente…" autocomplete="off" aria-label="Busca rápida"><ul id="pall" role="listbox"></ul></div></div>`);
   const fecha=()=>{$('#pal')?.remove();document.removeEventListener('keydown',tk,true)},
-  des=()=>{$('#pall').innerHTML=lst.slice(0,40).map((x,k)=>`<li role="option" class="${k===sel?'on':''}" data-k="${k}"><span aria-hidden="true">${x.i}</span><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('')||'<li class="mut">Nada encontrado.</li>';$('#pall .on')?.scrollIntoView({block:'nearest'})},
+  des=()=>{$('#pall').innerHTML=lst.slice(0,40).map((x,k)=>`<li role="option" aria-selected="${k===sel?'true':'false'}" class="${k===sel?'on':''}" data-k="${k}"><span aria-hidden="true">${x.i}</span><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('')||'<li class="mut">Nada encontrado.</li>';$('#pall .on')?.scrollIntoView({block:'nearest'})},
   usa=k=>{const x=lst[k];if(x){fecha();run(x.f)()}},
-  tk=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fecha()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(Math.min(lst.length,40)-1,sel+(e.key==='ArrowDown'?1:-1)));des()}else if(e.key==='Enter'){e.preventDefault();usa(sel)}};
+  tk=e=>{if(!$('#pal'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fecha()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(lst.length)sel=Math.max(0,Math.min(Math.min(lst.length,40)-1,sel+(e.key==='ArrowDown'?1:-1)));des()}else if(e.key==='Enter'){e.preventDefault();usa(sel)}};
   document.addEventListener('keydown',tk,true);des();$('#palq').focus();
-  $('#palq').oninput=e=>{const q=e.target.value.toLowerCase().trim();lst=q?todos.filter(x=>(x.t+' '+x.s).toLowerCase().includes(q)):todos;sel=0;des()};
-  $('#pall').onclick=e=>{const li=e.target.closest('li[data-k]');if(li)usa(+li.dataset.k)};$('#pal').onmousedown=e=>{if(e.target.id==='pal')fecha()}}
+  $('#palq').addEventListener('input',e=>{const q=normalizaBusca(e.target.value);lst=q?todos.filter(x=>normalizaBusca(x.t+' '+x.s).includes(q)):todos;sel=0;des()});
+  $('#pall').addEventListener('click',e=>{const li=e.target.closest('li[data-k]');if(li)usa(+li.dataset.k)});
+  $('#pal').addEventListener('mousedown',e=>{if(e.target.id==='pal')fecha()});
+}
+$('#bBusca').addEventListener('click',()=>run(abrePal)());
 /* Início: saudação, vendas dos últimos 7 dias e bloco de notas */
 const _ini=VIEWS.inicio;VIEWS.inicio=async function(){await _ini();const h=$('#panel h2');if(!h||!S.user)return;
   const hr=new Date().getHours(),sd=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite',ab=S.orders.filter(o=>!['CONCLUIDO','ORCAMENTO'].includes(o.status)).length,
@@ -918,8 +929,7 @@ document.addEventListener('click',e=>{if(e.target.id==='rastFit')rastEnquadra();
   const p=e.target.closest('[data-pin]');if(p){const s=$('#pedido-pin');if(s){if(![...s.options].some(o=>o.value===p.dataset.pin))toast('Este pedido já tem alfinete. Clique nele no mapa.');else{s.value=p.dataset.pin;$('#mapa-entregas').scrollIntoView({behavior:'smooth',block:'center'});toast('Agora clique no mapa para fixar o alfinete.')}}}});
 
 
-// Pesquisa global única, seguindo o padrão de interação do ConnectFit.
-$('#bBusca').onclick=()=>{if(S.token&&!S.clientes)loadCli().then(abrePal).catch(abrePal);else abrePal()};
+// O botão de pesquisa já está vinculado à função única abrePal().
 
 start();
 </script>
